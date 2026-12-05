@@ -52,4 +52,14 @@ const SFX = {
       case 'turn': T('triangle', 600, 600, .1, .15); T('triangle', 800, 800, .14, .15, .1); break;
     }
   }
+,
+  // 영어 듣기: 브라우저 음성 합성(SpeechSynthesis)으로 읽어 준다. 지원하지 않으면 false
+  say(text, rate) {
+    try {
+      const ss = window.speechSynthesis; if (!ss) return false;
+      ss.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate || .85;
+      const v = ss.getVoices().find(x => /^en[-_]US/i.test(x.lang)) || ss.getVoices().find(x => /^en/i.test(x.lang)); if (v) u.voice = v;
+      ss.speak(u); return true;
+    } catch (e) { return false; }
+  }
 };

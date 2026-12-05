@@ -82,3 +82,5 @@ button{font:inherit;cursor:pointer;color:inherit}
 .swapbtn:disabled{opacity:.4}
 .hand.swapping .hcard{outline:3px dashed #ffd54a;animation:wob .6s infinite alternate}
 @keyframes wob{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.saytxt{min-height:20px;font-size:15px;color:#6a5a3a;text-align:center;margin:4px 0}
+.say{margin:2px 4px}

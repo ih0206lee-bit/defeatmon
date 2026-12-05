@@ -6,7 +6,10 @@
   "science": "🔬 과학",
   "math": "➗ 수학",
   "english": "🔠 영어",
-  "general": "🌏 상식"
+  "general": "🌏 상식",
+  "vocab": "🔤 영어 단어",
+  "grammar": "📝 영어 문법",
+  "listening": "🎧 영어 듣기"
  },
  "cards": [
   {
@@ -4928,6 +4931,1063 @@
     "개인 정보를 모두 알려 준다",
     "모든 답을 맹신한다"
    ]
+  },
+  {
+   "id": "k10-e001",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Banana\"의 뜻은?",
+   "a": "바나나",
+   "wrong": [
+    "사과",
+    "포도",
+    "귤"
+   ]
+  },
+  {
+   "id": "k10-e002",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Pencil\"의 뜻은?",
+   "a": "연필",
+   "wrong": [
+    "지우개",
+    "가방",
+    "책상"
+   ]
+  },
+  {
+   "id": "k10-e003",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Bird\"의 뜻은?",
+   "a": "새",
+   "wrong": [
+    "물고기",
+    "토끼",
+    "소"
+   ]
+  },
+  {
+   "id": "k10-e004",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Milk\"의 뜻은?",
+   "a": "우유",
+   "wrong": [
+    "주스",
+    "물",
+    "차"
+   ]
+  },
+  {
+   "id": "k10-e005",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Green\"은 무슨 색?",
+   "a": "초록색",
+   "wrong": [
+    "빨간색",
+    "파란색",
+    "검은색"
+   ]
+  },
+  {
+   "id": "k10-e006",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"School\"의 뜻은?",
+   "a": "학교",
+   "wrong": [
+    "병원",
+    "시장",
+    "공원"
+   ]
+  },
+  {
+   "id": "k10-e007",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Sun\"의 뜻은?",
+   "a": "해(태양)",
+   "wrong": [
+    "달",
+    "별",
+    "구름"
+   ]
+  },
+  {
+   "id": "k10-e008",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Hand\"의 뜻은?",
+   "a": "손",
+   "wrong": [
+    "발",
+    "눈",
+    "코"
+   ]
+  },
+  {
+   "id": "k10-e009",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Chair\"의 뜻은?",
+   "a": "의자",
+   "wrong": [
+    "책상",
+    "침대",
+    "문"
+   ]
+  },
+  {
+   "id": "k10-e010",
+   "cat": "vocab",
+   "lv": 3,
+   "q": "\"Big\"의 반대말은?",
+   "a": "small",
+   "wrong": [
+    "long",
+    "fast",
+    "tall"
+   ]
+  },
+  {
+   "id": "k10-e011",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Strawberry\"의 뜻은?",
+   "a": "딸기",
+   "wrong": [
+    "수박",
+    "복숭아",
+    "포도"
+   ]
+  },
+  {
+   "id": "k10-e012",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Teacher\"의 뜻은?",
+   "a": "선생님",
+   "wrong": [
+    "학생",
+    "의사",
+    "경찰"
+   ]
+  },
+  {
+   "id": "k10-e013",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Sister\"의 뜻은?",
+   "a": "누나/언니/여동생",
+   "wrong": [
+    "형/오빠",
+    "엄마",
+    "이모"
+   ]
+  },
+  {
+   "id": "k10-e014",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Hot\"의 반대말은?",
+   "a": "cold",
+   "wrong": [
+    "warm",
+    "big",
+    "sad"
+   ]
+  },
+  {
+   "id": "k10-e015",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Spring, Summer, Fall, ___\" 빈칸에 알맞은 것은?",
+   "a": "Winter",
+   "wrong": [
+    "Monday",
+    "Sunday",
+    "Night"
+   ]
+  },
+  {
+   "id": "k10-e016",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Kitchen\"의 뜻은?",
+   "a": "부엌",
+   "wrong": [
+    "화장실",
+    "침실",
+    "거실"
+   ]
+  },
+  {
+   "id": "k10-e017",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Doctor\"의 뜻은?",
+   "a": "의사",
+   "wrong": [
+    "요리사",
+    "소방관",
+    "화가"
+   ]
+  },
+  {
+   "id": "k10-e018",
+   "cat": "vocab",
+   "lv": 4,
+   "q": "\"Rainy\"의 뜻은?",
+   "a": "비 오는",
+   "wrong": [
+    "눈 오는",
+    "맑은",
+    "바람 부는"
+   ]
+  },
+  {
+   "id": "k10-e019",
+   "cat": "vocab",
+   "lv": 5,
+   "q": "\"Airport\"의 뜻은?",
+   "a": "공항",
+   "wrong": [
+    "항구",
+    "기차역",
+    "버스 정류장"
+   ]
+  },
+  {
+   "id": "k10-e020",
+   "cat": "vocab",
+   "lv": 5,
+   "q": "\"Dangerous\"의 반대말은?",
+   "a": "safe",
+   "wrong": [
+    "hard",
+    "dark",
+    "noisy"
+   ]
+  },
+  {
+   "id": "k10-e021",
+   "cat": "vocab",
+   "lv": 5,
+   "q": "\"Library\"에서 할 수 있는 일은?",
+   "a": "책을 빌린다",
+   "wrong": [
+    "수영한다",
+    "요리한다",
+    "자전거를 산다"
+   ]
+  },
+  {
+   "id": "k10-e022",
+   "cat": "vocab",
+   "lv": 5,
+   "q": "\"Calendar\"의 뜻은?",
+   "a": "달력",
+   "wrong": [
+    "시계",
+    "지도",
+    "거울"
+   ]
+  },
+  {
+   "id": "k10-e023",
+   "cat": "vocab",
+   "lv": 5,
+   "q": "\"Beautiful\"의 비슷한 말은?",
+   "a": "pretty",
+   "wrong": [
+    "ugly",
+    "angry",
+    "heavy"
+   ]
+  },
+  {
+   "id": "k10-e024",
+   "cat": "vocab",
+   "lv": 5,
+   "q": "\"Breakfast\"는 하루 중 언제 먹는 식사일까?",
+   "a": "아침",
+   "wrong": [
+    "점심",
+    "저녁",
+    "야식"
+   ]
+  },
+  {
+   "id": "k10-e025",
+   "cat": "vocab",
+   "lv": 6,
+   "q": "\"Enormous\"의 뜻은?",
+   "a": "아주 큰",
+   "wrong": [
+    "아주 작은",
+    "아주 빠른",
+    "아주 조용한"
+   ]
+  },
+  {
+   "id": "k10-e026",
+   "cat": "vocab",
+   "lv": 6,
+   "q": "\"Journey\"의 뜻은?",
+   "a": "여행",
+   "wrong": [
+    "시험",
+    "숙제",
+    "식사"
+   ]
+  },
+  {
+   "id": "k10-e027",
+   "cat": "vocab",
+   "lv": 6,
+   "q": "\"Courage\"의 뜻은?",
+   "a": "용기",
+   "wrong": [
+    "지혜",
+    "게으름",
+    "두려움"
+   ]
+  },
+  {
+   "id": "k10-e028",
+   "cat": "vocab",
+   "lv": 6,
+   "q": "\"Ancient\"의 뜻은?",
+   "a": "고대의",
+   "wrong": [
+    "현대의",
+    "새로운",
+    "작은"
+   ]
+  },
+  {
+   "id": "k10-e029",
+   "cat": "vocab",
+   "lv": 6,
+   "q": "\"Silent\"의 뜻은?",
+   "a": "조용한",
+   "wrong": [
+    "시끄러운",
+    "화난",
+    "빠른"
+   ]
+  },
+  {
+   "id": "k10-e030",
+   "cat": "vocab",
+   "lv": 6,
+   "q": "\"Invent\"의 뜻은?",
+   "a": "발명하다",
+   "wrong": [
+    "발견하다",
+    "잊다",
+    "사다"
+   ]
+  },
+  {
+   "id": "k10-e031",
+   "cat": "vocab",
+   "lv": 7,
+   "q": "\"Environment\"와 가장 관련 있는 것은?",
+   "a": "자연과 주변 환경",
+   "wrong": [
+    "시험 점수",
+    "가게 가격",
+    "음악 취향"
+   ]
+  },
+  {
+   "id": "k10-e032",
+   "cat": "vocab",
+   "lv": 7,
+   "q": "\"Efficient\"의 뜻은?",
+   "a": "효율적인",
+   "wrong": [
+    "불가능한",
+    "위험한",
+    "화려한"
+   ]
+  },
+  {
+   "id": "k10-e033",
+   "cat": "vocab",
+   "lv": 7,
+   "q": "\"Generous\"의 뜻은?",
+   "a": "너그러운",
+   "wrong": [
+    "인색한",
+    "게으른",
+    "소심한"
+   ]
+  },
+  {
+   "id": "k10-e034",
+   "cat": "vocab",
+   "lv": 7,
+   "q": "\"Temporary\"의 뜻은?",
+   "a": "일시적인",
+   "wrong": [
+    "영원한",
+    "위험한",
+    "소중한"
+   ]
+  },
+  {
+   "id": "k10-e035",
+   "cat": "vocab",
+   "lv": 7,
+   "q": "\"Compare\"의 뜻은?",
+   "a": "비교하다",
+   "wrong": [
+    "계산하다",
+    "반복하다",
+    "주문하다"
+   ]
+  },
+  {
+   "id": "k10-e036",
+   "cat": "vocab",
+   "lv": 7,
+   "q": "\"Prevent\"의 뜻은?",
+   "a": "막다, 예방하다",
+   "wrong": [
+    "시작하다",
+    "돕다",
+    "모으다"
+   ]
+  },
+  {
+   "id": "k10-e037",
+   "cat": "grammar",
+   "lv": 3,
+   "q": "\"I ___ a student.\" 빈칸에 알맞은 것은?",
+   "a": "am",
+   "wrong": [
+    "is",
+    "are",
+    "be"
+   ]
+  },
+  {
+   "id": "k10-e038",
+   "cat": "grammar",
+   "lv": 3,
+   "q": "\"She ___ a girl.\" 빈칸에 알맞은 것은?",
+   "a": "is",
+   "wrong": [
+    "am",
+    "are",
+    "be"
+   ]
+  },
+  {
+   "id": "k10-e039",
+   "cat": "grammar",
+   "lv": 3,
+   "q": "\"They ___ my friends.\" 빈칸에 알맞은 것은?",
+   "a": "are",
+   "wrong": [
+    "is",
+    "am",
+    "be"
+   ]
+  },
+  {
+   "id": "k10-e040",
+   "cat": "grammar",
+   "lv": 3,
+   "q": "\"This is ___ apple.\" 빈칸에 알맞은 것은?",
+   "a": "an",
+   "wrong": [
+    "a",
+    "the",
+    "two"
+   ]
+  },
+  {
+   "id": "k10-e041",
+   "cat": "grammar",
+   "lv": 3,
+   "q": "\"I have two ___.\" 빈칸에 알맞은 것은?",
+   "a": "dogs",
+   "wrong": [
+    "dog",
+    "a dog",
+    "dogses"
+   ]
+  },
+  {
+   "id": "k10-e042",
+   "cat": "grammar",
+   "lv": 4,
+   "q": "\"He ___ to school every day.\" 빈칸에 알맞은 것은?",
+   "a": "goes",
+   "wrong": [
+    "go",
+    "going",
+    "gone"
+   ]
+  },
+  {
+   "id": "k10-e043",
+   "cat": "grammar",
+   "lv": 4,
+   "q": "\"I ___ like carrots.\" (나는 당근을 안 좋아해요)",
+   "a": "don't",
+   "wrong": [
+    "doesn't",
+    "isn't",
+    "aren't"
+   ]
+  },
+  {
+   "id": "k10-e044",
+   "cat": "grammar",
+   "lv": 4,
+   "q": "\"Is she a teacher?\"의 대답으로 알맞은 것은?",
+   "a": "Yes, she is.",
+   "wrong": [
+    "Yes, she does.",
+    "Yes, I am.",
+    "No, she do."
+   ]
+  },
+  {
+   "id": "k10-e045",
+   "cat": "grammar",
+   "lv": 4,
+   "q": "\"There ___ a cat on the bed.\" 빈칸에 알맞은 것은?",
+   "a": "is",
+   "wrong": [
+    "are",
+    "am",
+    "be"
+   ]
+  },
+  {
+   "id": "k10-e046",
+   "cat": "grammar",
+   "lv": 4,
+   "q": "\"My mother ___ cooking now.\" 빈칸에 알맞은 것은?",
+   "a": "is",
+   "wrong": [
+    "am",
+    "are",
+    "do"
+   ]
+  },
+  {
+   "id": "k10-e047",
+   "cat": "grammar",
+   "lv": 5,
+   "q": "\"Yesterday, I ___ a movie.\" 빈칸에 알맞은 것은?",
+   "a": "watched",
+   "wrong": [
+    "watch",
+    "watching",
+    "will watch"
+   ]
+  },
+  {
+   "id": "k10-e048",
+   "cat": "grammar",
+   "lv": 5,
+   "q": "\"She ___ play the piano well.\" (할 수 있다) 빈칸에 알맞은 것은?",
+   "a": "can",
+   "wrong": [
+    "cans",
+    "is",
+    "does"
+   ]
+  },
+  {
+   "id": "k10-e049",
+   "cat": "grammar",
+   "lv": 5,
+   "q": "\"I will ___ you tomorrow.\" 빈칸에 알맞은 것은?",
+   "a": "call",
+   "wrong": [
+    "called",
+    "calling",
+    "calls"
+   ]
+  },
+  {
+   "id": "k10-e050",
+   "cat": "grammar",
+   "lv": 5,
+   "q": "\"This book is ___ than that one.\" (더 두꺼운)",
+   "a": "thicker",
+   "wrong": [
+    "thick",
+    "thickest",
+    "more thick"
+   ]
+  },
+  {
+   "id": "k10-e051",
+   "cat": "grammar",
+   "lv": 5,
+   "q": "\"What ___ you doing?\" 빈칸에 알맞은 것은?",
+   "a": "are",
+   "wrong": [
+    "is",
+    "am",
+    "do"
+   ]
+  },
+  {
+   "id": "k10-e052",
+   "cat": "grammar",
+   "lv": 6,
+   "q": "\"If it ___ tomorrow, we will stay home.\"",
+   "a": "rains",
+   "wrong": [
+    "rained",
+    "will rain",
+    "raining"
+   ]
+  },
+  {
+   "id": "k10-e053",
+   "cat": "grammar",
+   "lv": 6,
+   "q": "\"I have lived here ___ 2020.\" 빈칸에 알맞은 것은?",
+   "a": "since",
+   "wrong": [
+    "for",
+    "in",
+    "at"
+   ]
+  },
+  {
+   "id": "k10-e054",
+   "cat": "grammar",
+   "lv": 6,
+   "q": "\"He is the ___ boy in my class.\" (가장 키가 큰)",
+   "a": "tallest",
+   "wrong": [
+    "taller",
+    "tall",
+    "most tall"
+   ]
+  },
+  {
+   "id": "k10-e055",
+   "cat": "grammar",
+   "lv": 6,
+   "q": "\"The window ___ by Tom yesterday.\" (유리창이 깨졌다)",
+   "a": "was broken",
+   "wrong": [
+    "broke",
+    "is breaking",
+    "has break"
+   ]
+  },
+  {
+   "id": "k10-e056",
+   "cat": "grammar",
+   "lv": 6,
+   "q": "\"She said that she ___ tired.\" 빈칸에 알맞은 것은?",
+   "a": "was",
+   "wrong": [
+    "is",
+    "be",
+    "been"
+   ]
+  },
+  {
+   "id": "k10-e057",
+   "cat": "grammar",
+   "lv": 7,
+   "q": "\"I wish I ___ a bird.\"(현실과 다른 소망)",
+   "a": "were",
+   "wrong": [
+    "am",
+    "will be",
+    "have been"
+   ]
+  },
+  {
+   "id": "k10-e058",
+   "cat": "grammar",
+   "lv": 7,
+   "q": "\"The man ___ lives next door is a doctor.\" 빈칸에 알맞은 것은?",
+   "a": "who",
+   "wrong": [
+    "which",
+    "what",
+    "whose"
+   ]
+  },
+  {
+   "id": "k10-e059",
+   "cat": "grammar",
+   "lv": 7,
+   "q": "\"Neither Tom nor I ___ ready.\"",
+   "a": "am",
+   "wrong": [
+    "is",
+    "are",
+    "be"
+   ]
+  },
+  {
+   "id": "k10-e060",
+   "cat": "grammar",
+   "lv": 7,
+   "q": "\"She suggested ___ to the park.\"",
+   "a": "going",
+   "wrong": [
+    "to go",
+    "go",
+    "went"
+   ]
+  },
+  {
+   "id": "k10-e061",
+   "cat": "grammar",
+   "lv": 7,
+   "q": "\"By the time we arrived, the movie ___ already started.\"",
+   "a": "had",
+   "wrong": [
+    "has",
+    "have",
+    "was"
+   ]
+  },
+  {
+   "id": "k10-e062",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "사과",
+   "wrong": [
+    "바나나",
+    "딸기",
+    "포도"
+   ],
+   "say": "apple"
+  },
+  {
+   "id": "k10-e063",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "고양이",
+   "wrong": [
+    "강아지",
+    "토끼",
+    "새"
+   ],
+   "say": "cat"
+  },
+  {
+   "id": "k10-e064",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "파란색",
+   "wrong": [
+    "빨간색",
+    "노란색",
+    "초록색"
+   ],
+   "say": "blue"
+  },
+  {
+   "id": "k10-e065",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "물",
+   "wrong": [
+    "불",
+    "우유",
+    "주스"
+   ],
+   "say": "water"
+  },
+  {
+   "id": "k10-e066",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "책",
+   "wrong": [
+    "연필",
+    "가방",
+    "공"
+   ],
+   "say": "book"
+  },
+  {
+   "id": "k10-e067",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 들려주는 숫자를 골라요",
+   "a": "5",
+   "wrong": [
+    "3",
+    "7",
+    "9"
+   ],
+   "say": "five"
+  },
+  {
+   "id": "k10-e068",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 들려주는 숫자를 골라요",
+   "a": "8",
+   "wrong": [
+    "6",
+    "9",
+    "10"
+   ],
+   "say": "eight"
+  },
+  {
+   "id": "k10-e069",
+   "cat": "listening",
+   "lv": 3,
+   "q": "🎧 들려주는 요일을 골라요",
+   "a": "Friday",
+   "wrong": [
+    "Monday",
+    "Sunday",
+    "Thursday"
+   ],
+   "say": "Friday"
+  },
+  {
+   "id": "k10-e070",
+   "cat": "listening",
+   "lv": 4,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "나는 학생이에요",
+   "wrong": [
+    "나는 선생님이에요",
+    "나는 의사예요",
+    "나는 배고파요"
+   ],
+   "say": "I am a student."
+  },
+  {
+   "id": "k10-e071",
+   "cat": "listening",
+   "lv": 4,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "이름이 뭐예요?",
+   "wrong": [
+    "몇 살이에요?",
+    "어디 살아요?",
+    "뭐 좋아해요?"
+   ],
+   "say": "What is your name?"
+  },
+  {
+   "id": "k10-e072",
+   "cat": "listening",
+   "lv": 4,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "나는 개를 좋아해요",
+   "wrong": [
+    "나는 개가 무서워요",
+    "나는 고양이를 좋아해요",
+    "나는 개가 있어요"
+   ],
+   "say": "I like dogs."
+  },
+  {
+   "id": "k10-e073",
+   "cat": "listening",
+   "lv": 4,
+   "q": "🎧 들려주는 문장의 대답으로 알맞은 것은?",
+   "a": "I'm fine, thank you.",
+   "wrong": [
+    "I'm ten.",
+    "It's red.",
+    "Yes, I do."
+   ],
+   "say": "How are you?"
+  },
+  {
+   "id": "k10-e074",
+   "cat": "listening",
+   "lv": 4,
+   "q": "🎧 들려주는 문장의 대답으로 알맞은 것은?",
+   "a": "It's three o'clock.",
+   "wrong": [
+    "It's Monday.",
+    "I'm eight.",
+    "Yes, it is."
+   ],
+   "say": "What time is it?"
+  },
+  {
+   "id": "k10-e075",
+   "cat": "listening",
+   "lv": 5,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "오늘은 날씨가 맑아요",
+   "wrong": [
+    "오늘은 비가 와요",
+    "오늘은 눈이 와요",
+    "오늘은 바람이 불어요"
+   ],
+   "say": "It is sunny today."
+  },
+  {
+   "id": "k10-e076",
+   "cat": "listening",
+   "lv": 5,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "그는 공원에서 축구를 하고 있어요",
+   "wrong": [
+    "그는 학교에서 공부해요",
+    "그는 공원에서 달려요",
+    "그는 집에서 자고 있어요"
+   ],
+   "say": "He is playing soccer in the park."
+  },
+  {
+   "id": "k10-e077",
+   "cat": "listening",
+   "lv": 5,
+   "q": "🎧 잘 듣고 물음에 답해요: Where is the cat?",
+   "a": "의자 아래에",
+   "wrong": [
+    "의자 위에",
+    "책상 옆에",
+    "문 앞에"
+   ],
+   "say": "The cat is under the chair."
+  },
+  {
+   "id": "k10-e078",
+   "cat": "listening",
+   "lv": 5,
+   "q": "🎧 잘 듣고 물음에 답해요: What does she like?",
+   "a": "수영",
+   "wrong": [
+    "달리기",
+    "노래",
+    "그림"
+   ],
+   "say": "She likes swimming very much."
+  },
+  {
+   "id": "k10-e079",
+   "cat": "listening",
+   "lv": 6,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "내일 비가 오면 우리는 집에 있을 거야",
+   "wrong": [
+    "어제 비가 와서 집에 있었다",
+    "비가 와도 우리는 나갈 거야",
+    "내일은 맑을 거야"
+   ],
+   "say": "If it rains tomorrow, we will stay at home."
+  },
+  {
+   "id": "k10-e080",
+   "cat": "listening",
+   "lv": 6,
+   "q": "🎧 잘 듣고 물음에 답해요: What time does the class start?",
+   "a": "9시",
+   "wrong": [
+    "8시",
+    "10시",
+    "7시"
+   ],
+   "say": "The class starts at nine o'clock."
+  },
+  {
+   "id": "k10-e081",
+   "cat": "listening",
+   "lv": 6,
+   "q": "🎧 잘 듣고 물음에 답해요: How many apples does Mina have?",
+   "a": "3개",
+   "wrong": [
+    "2개",
+    "4개",
+    "5개"
+   ],
+   "say": "Mina has three apples and two bananas."
+  },
+  {
+   "id": "k10-e082",
+   "cat": "listening",
+   "lv": 6,
+   "q": "🎧 잘 듣고 물음에 답해요: What is the boy going to do?",
+   "a": "도서관에 간다",
+   "wrong": [
+    "수영하러 간다",
+    "밥을 먹는다",
+    "잠을 잔다"
+   ],
+   "say": "The boy is going to the library to borrow some books."
+  },
+  {
+   "id": "k10-e083",
+   "cat": "listening",
+   "lv": 7,
+   "q": "🎧 잘 듣고 알맞은 뜻을 골라요",
+   "a": "나는 어제 숙제를 끝냈기 때문에 오늘 놀 수 있다",
+   "wrong": [
+    "나는 숙제를 아직 못 했다",
+    "나는 어제 놀았다",
+    "나는 내일 숙제를 한다"
+   ],
+   "say": "I can play today because I finished my homework yesterday."
+  },
+  {
+   "id": "k10-e084",
+   "cat": "listening",
+   "lv": 7,
+   "q": "🎧 잘 듣고 물음에 답해요: Why was Tom late?",
+   "a": "버스를 놓쳐서",
+   "wrong": [
+    "늦잠 자서",
+    "길을 잃어서",
+    "비가 와서"
+   ],
+   "say": "Tom was late for school because he missed the bus."
+  },
+  {
+   "id": "k10-e085",
+   "cat": "listening",
+   "lv": 7,
+   "q": "🎧 잘 듣고 물음에 답해요: What does the speaker recommend?",
+   "a": "매일 물을 충분히 마시기",
+   "wrong": [
+    "매일 게임하기",
+    "밤새 놀기",
+    "간식만 먹기"
+   ],
+   "say": "To stay healthy, you should drink enough water every day."
+  },
+  {
+   "id": "k10-e086",
+   "cat": "listening",
+   "lv": 7,
+   "q": "🎧 잘 듣고 물음에 답해요: When is the picnic?",
+   "a": "토요일 오전",
+   "wrong": [
+    "금요일 오후",
+    "일요일 저녁",
+    "월요일 아침"
+   ],
+   "say": "The picnic will be on Saturday morning if the weather is good."
   }
  ]
 }

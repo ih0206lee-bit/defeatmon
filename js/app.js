@@ -133,15 +133,21 @@ function askQuiz(ctx) {
       return;
     }
     const round = Quiz.pick(S.quiz, Math.min(7, ageLv(hero.level) + Math.floor(Game.stage / 3))), c = round.card;
-    box.innerHTML = `${head}<div class="art">${c.art || ''}</div><div class="q">${c.q}</div>
+    box.innerHTML = `${head}<div class="art">${c.say ? '🎧' : (c.art || '')}</div><div class="q">${c.q}</div>
+      ${c.say ? '<div class="tools"><button id="say" class="small say">🔊 다시 듣기</button> <button id="sayslow" class="small say">🐢 천천히</button></div><div id="saytxt" class="saytxt"></div>' : ''}
       <div class="choices">${round.choices.map(ch => `<button class="choice" data-v="${ch.replace(/"/g, '&quot;')}">${ch}</button>`).join('')}</div>
       ${ageLv(hero.level) <= 2 ? '<div class="tools"><button id="hint" class="small">💡 힌트</button></div>' : ''}<div class="res"></div>`;
+    if (c.say) {
+      const talk = r => { if (!SFX.say(c.say, r)) { const t = $('saytxt'); if (t) t.textContent = '소리가 안 나요 → ' + c.say; } };
+      $('say').onclick = () => talk(.85); $('sayslow').onclick = () => talk(.55); setTimeout(() => talk(.85), 350);
+    }
     let locked = false; const hint = $('hint');
     if (hint) hint.onclick = () => { const w = Quiz.hint(round); if (w == null) return;
       [...box.querySelectorAll('.choice')].find(b => b.dataset.v === w).classList.add('gone'); hint.disabled = true; };
     box.querySelector('.choices').onclick = e => {
       const b = e.target.closest('.choice'); if (!b || locked) return; locked = true;
       const ok = Quiz.check(round, b.dataset.v); b.classList.add(ok ? 'right' : 'wrong');
+      if (c.say) { const t = $('saytxt'); if (t) t.textContent = '🗣️ ' + c.say; }
       if (!ok) [...box.querySelectorAll('.choice')].find(x => x.dataset.v === c.a).classList.add('right');
       done(ok, ok ? good : bad);
     };
