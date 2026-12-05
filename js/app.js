@@ -131,7 +131,7 @@ function askQuiz(ctx) {
       };
       return;
     }
-    const round = Quiz.pick(S.quiz, ageLv(hero.level)), c = round.card;
+    const round = Quiz.pick(S.quiz, Math.min(7, ageLv(hero.level) + Math.floor(Game.stage / 3))), c = round.card;
     box.innerHTML = `${head}<div class="art">${c.art || ''}</div><div class="q">${c.q}</div>
       <div class="choices">${round.choices.map(ch => `<button class="choice" data-v="${ch.replace(/"/g, '&quot;')}">${ch}</button>`).join('')}</div>
       ${ageLv(hero.level) <= 2 ? '<div class="tools"><button id="hint" class="small">💡 힌트</button></div>' : ''}<div class="res"></div>`;
