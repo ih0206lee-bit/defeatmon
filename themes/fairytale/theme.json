@@ -61,7 +61,12 @@
   "유령의 집",
   "거인 언덕",
   "마녀의 오두막",
-  "용의 성"
+  "용의 성",
+  "눈 덮인 숲",
+  "유령의 성",
+  "쇠 언덕",
+  "밤의 오두막",
+  "불꽃 용의 성"
  ],
  "enemies": {
   "wolf_boss": {
@@ -98,6 +103,26 @@
   },
   "dragon": {
    "name": "심술 용",
+   "sprite": "img:art/mon_dragon.svg"
+  },
+  "ice_wolf": {
+   "name": "눈보라 늑대",
+   "sprite": "img:art/mon_wolf_boss.svg"
+  },
+  "lich": {
+   "name": "대왕 유령",
+   "sprite": "img:art/mon_skel_king.svg"
+  },
+  "golem": {
+   "name": "쇠 심술 거인",
+   "sprite": "img:art/mon_rock_giant.svg"
+  },
+  "dark_witch": {
+   "name": "밤의 마녀",
+   "sprite": "img:art/mon_witch.svg"
+  },
+  "dragon_lord": {
+   "name": "불꽃 대왕 용",
    "sprite": "img:art/mon_dragon.svg"
   }
  }

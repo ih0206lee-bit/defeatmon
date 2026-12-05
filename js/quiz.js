@@ -13,6 +13,15 @@ const Quiz = {
     const c = state.pile.pop();
     return { card: c, choices: this.shuffle([c.a, ...c.wrong]), hinted: false };
   },
+  // 나이(난이도 lv)에 맞는 문제를 고른다: 70% 같은 난이도, 나머지는 한 단계 아래/위. 이미 낸 문제는 피한다.
+  pick(st, lv) {
+    const r = Math.random(), want = r < .7 ? 0 : r < .85 ? -1 : 1, t = Math.min(7, Math.max(1, lv + want));
+    let pool = st.cards.filter(c => c.lv === t && !st.used.has(c.id));
+    for (let d = 1; !pool.length && d < 7; d++) pool = st.cards.filter(c => Math.abs(c.lv - lv) <= d && !st.used.has(c.id));
+    if (!pool.length) { st.used.clear(); pool = st.cards.filter(c => c.lv === lv); }
+    const c = pool[Math.floor(Math.random() * pool.length)]; st.used.add(c.id);
+    return { card: c, choices: this.shuffle([c.a, ...c.wrong]), hinted: false };
+  },
   check(round, choice){ return choice === round.card.a; },
   // 힌트: 오답 하나를 지운다 (6살은 보기 3→2개). 이미 썼으면 null
   hint(round){

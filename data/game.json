@@ -152,6 +152,129 @@
      "v": 15
     }
    ]
+  },
+  "ice_wolf": {
+   "hp": 95,
+   "pattern": [
+    {
+     "t": "attack",
+     "v": 10
+    },
+    {
+     "t": "aoe",
+     "v": 5
+    },
+    {
+     "t": "rage",
+     "v": 1
+    },
+    {
+     "t": "attack",
+     "v": 12
+    },
+    {
+     "t": "summon",
+     "id": "wolf"
+    }
+   ]
+  },
+  "lich": {
+   "hp": 110,
+   "revive": 25,
+   "pattern": [
+    {
+     "t": "curse"
+    },
+    {
+     "t": "attack",
+     "v": 11
+    },
+    {
+     "t": "summon",
+     "id": "skel"
+    },
+    {
+     "t": "aoe",
+     "v": 6
+    },
+    {
+     "t": "attack",
+     "v": 13
+    }
+   ]
+  },
+  "golem": {
+   "hp": 140,
+   "pattern": [
+    {
+     "t": "shield",
+     "v": 14
+    },
+    {
+     "t": "attack",
+     "v": 15
+    },
+    {
+     "t": "aoe",
+     "v": 7
+    },
+    {
+     "t": "attack",
+     "v": 10
+    }
+   ]
+  },
+  "dark_witch": {
+   "hp": 125,
+   "pattern": [
+    {
+     "t": "curse"
+    },
+    {
+     "t": "aoe",
+     "v": 8
+    },
+    {
+     "t": "attack",
+     "v": 14
+    },
+    {
+     "t": "summon",
+     "id": "bat"
+    },
+    {
+     "t": "rage",
+     "v": 2
+    }
+   ]
+  },
+  "dragon_lord": {
+   "hp": 190,
+   "pattern": [
+    {
+     "t": "attack",
+     "v": 14
+    },
+    {
+     "t": "aoe",
+     "v": 9
+    },
+    {
+     "t": "shield",
+     "v": 14
+    },
+    {
+     "t": "rage",
+     "v": 2
+    },
+    {
+     "t": "attack",
+     "v": 18
+    },
+    {
+     "t": "curse"
+    }
+   ]
   }
  },
  "stages": [
@@ -185,6 +308,45 @@
   {
    "boss": "dragon",
    "minions": []
+  },
+  {
+   "boss": "ice_wolf",
+   "minions": [
+    "wolf",
+    "wolf",
+    "bat"
+   ]
+  },
+  {
+   "boss": "lich",
+   "minions": [
+    "skel",
+    "skel",
+    "skel"
+   ]
+  },
+  {
+   "boss": "golem",
+   "minions": [
+    "rock",
+    "rock",
+    "bat"
+   ]
+  },
+  {
+   "boss": "dark_witch",
+   "minions": [
+    "bat",
+    "bat",
+    "skel"
+   ]
+  },
+  {
+   "boss": "dragon_lord",
+   "minions": [
+    "rock",
+    "skel"
+   ]
   }
  ]
 }

@@ -18,7 +18,7 @@ const Game = {
     this.heroes = party.map(p => {
       const j = this.cards.jobs[p.job], tj = this.theme.jobs[p.job];
       return { id: this._id++, team: 'h', job: p.job, level: p.level, name: p.name, sprite: tj.sprite, fx: tj.fx, melee: !!j.melee,
-        maxhp: j.hp, hp: j.hp, shield: 0, energy: 0, taunt: 0, curse: 0,
+        basehp: j.hp, maxhp: j.hp, hp: j.hp, shield: 0, energy: 0, taunt: 0, curse: 0,
         deck: [...j.deck], spent: [], draw: null, hand: [], discard: [], vx: 0, vy: HERO_Y, ox: 0, oy: 0, alpha: 1, scale: 1, flash: 0 };
     });
     this.kills = 0; this.startStage(0);
@@ -33,7 +33,7 @@ const Game = {
   },
   startStage(i) {
     const st = this.cfg.stages[i]; this.stage = i; this.turn = 1; this.enemies = []; this.selected = null; this.pending = null; this.targets = [];
-    this.heroes.forEach(h => { h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.energy = 0; if (!h.draw) h.draw = this.shuffle(h.deck); h.hand = h.hand || []; h.discard = []; h.alpha = 1; });
+    this.heroes.forEach(h => { h.maxhp = h.basehp + i * (this.cards.hpGrow || 0); h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.energy = 0; if (!h.draw) h.draw = this.shuffle(h.deck); h.hand = h.hand || []; h.discard = []; h.alpha = 1; });
     this.addEnemy(st.boss, true, this.heroes.length / 3); st.minions.forEach(id => this.addEnemy(id, false, 1));
     this.layout(true); this.startPlayerTurn();
   },
@@ -102,6 +102,20 @@ const Game = {
     const cands = need === 'enemy' ? this.enemies : this.living();
     if (need === 'enemy' && cands.length === 1) return this.runPending(cands[0]);
     this.targets = cands; this.phase = 'target'; this.hooks.hud(); this.msg(need === 'enemy' ? '👆 공격할 괴물을 터치!' : '👆 도울 친구를 터치!');
+  },
+  // 카드 교체: 포인트를 내고 손패 한 장을 버리고, 내 덱에 없는 같은 직업 카드 중 하나를 무작위로 받는다
+  swapPool(h) { const pre = { warrior: 'w_', archer: 'a_', mage: 'm_', healer: 'h_' }[h.job];
+    return Object.keys(this.cards.cards).filter(id => id.startsWith(pre) && !h.deck.includes(id)); },
+  swapCard(i) {
+    const h = this.selected; if (this.phase !== 'player' || !h || !h.hand[i]) return;
+    const cost = this.cards.swapCost, pool = this.swapPool(h);
+    if (h.energy < cost) { this.msg(`교체는 포인트 ${cost}이 필요해요`); return; }
+    if (!pool.length) { this.msg('바꿀 새 카드가 더 없어요'); return; }
+    const old = h.hand[i], nu = pool[Math.floor(Math.random() * pool.length)];
+    h.energy -= cost; h.hand[i] = nu;
+    const k = h.deck.indexOf(old); if (k >= 0) h.deck.splice(k, 1); h.deck.push(nu);
+    SFX.play('pop'); R.float('🔄 ' + this.card(nu).name + '!', h.vx, h.vy - .6, '#ffd54a', true); R.ring(h.vx, h.vy, '#ffd54a');
+    this.hooks.hud(); this.msg(`🔄 ${this.card(old).name} → ${this.card(nu).name}`);
   },
   cancel() { this.pending = null; this.targets = []; this.phase = 'player'; this.hooks.hud(); this.msg('취소했어요'); },
   async runPending(target) {

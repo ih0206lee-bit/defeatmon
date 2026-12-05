@@ -22,7 +22,11 @@
     "w_big",
     "w_fort",
     "w_rush",
-    "w_bash"
+    "w_bash",
+    "w_pierce",
+    "w_cheer",
+    "w_revenge",
+    "w_spin"
    ]
   },
   "archer": {
@@ -45,7 +49,11 @@
     "a_weak",
     "a_multi",
     "a_net",
-    "a_fire"
+    "a_fire",
+    "a_poison",
+    "a_trap",
+    "a_focus",
+    "a_final"
    ]
   },
   "mage": {
@@ -68,7 +76,11 @@
     "m_nova",
     "m_chain",
     "m_glacier",
-    "m_drain"
+    "m_drain",
+    "m_spark",
+    "m_meteor",
+    "m_frost",
+    "m_barrier"
    ]
   },
   "healer": {
@@ -91,7 +103,11 @@
     "h_holy",
     "h_wall",
     "h_pray",
-    "h_smite"
+    "h_smite",
+    "h_herb",
+    "h_star",
+    "h_flash",
+    "h_aegis"
    ]
   }
  },
@@ -543,6 +559,217 @@
      "to": "enemy"
     }
    ]
+  },
+  "w_pierce": {
+   "name": "관통 일격",
+   "cost": 3,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 12,
+     "to": "enemy"
+    }
+   ]
+  },
+  "w_cheer": {
+   "name": "함성",
+   "cost": 1,
+   "fx": [
+    {
+     "t": "shield",
+     "v": 3,
+     "to": "allies"
+    }
+   ]
+  },
+  "w_revenge": {
+   "name": "반격",
+   "cost": 2,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 7,
+     "to": "enemy"
+    },
+    {
+     "t": "shield",
+     "v": 3,
+     "to": "self"
+    }
+   ]
+  },
+  "w_spin": {
+   "name": "회전 베기",
+   "cost": 2,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 6,
+     "to": "all"
+    }
+   ]
+  },
+  "a_poison": {
+   "name": "독화살",
+   "cost": 2,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 3,
+     "to": "enemy"
+    },
+    {
+     "t": "burn",
+     "v": 3,
+     "to": "enemy"
+    }
+   ]
+  },
+  "a_trap": {
+   "name": "함정",
+   "cost": 2,
+   "fx": [
+    {
+     "t": "freeze",
+     "v": 1,
+     "to": "all"
+    }
+   ]
+  },
+  "a_focus": {
+   "name": "집중",
+   "cost": 1,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 2,
+     "to": "enemy"
+    },
+    {
+     "t": "draw",
+     "v": 1,
+     "to": "self"
+    }
+   ]
+  },
+  "a_final": {
+   "name": "필살 사격",
+   "cost": 4,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 16,
+     "to": "enemy"
+    }
+   ]
+  },
+  "m_spark": {
+   "name": "스파크",
+   "cost": 1,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 4,
+     "to": "enemy"
+    }
+   ]
+  },
+  "m_meteor": {
+   "name": "유성",
+   "cost": 4,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 9,
+     "to": "all"
+    },
+    {
+     "t": "burn",
+     "v": 2,
+     "to": "all"
+    }
+   ]
+  },
+  "m_frost": {
+   "name": "서리 바람",
+   "cost": 2,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 2,
+     "to": "all"
+    },
+    {
+     "t": "freeze",
+     "v": 1,
+     "to": "all"
+    }
+   ]
+  },
+  "m_barrier": {
+   "name": "마나 방벽",
+   "cost": 2,
+   "fx": [
+    {
+     "t": "shield",
+     "v": 6,
+     "to": "allies"
+    }
+   ]
+  },
+  "h_herb": {
+   "name": "약초",
+   "cost": 1,
+   "fx": [
+    {
+     "t": "heal",
+     "v": 4,
+     "to": "self"
+    },
+    {
+     "t": "shield",
+     "v": 2,
+     "to": "self"
+    }
+   ]
+  },
+  "h_star": {
+   "name": "별빛 치유",
+   "cost": 3,
+   "fx": [
+    {
+     "t": "heal",
+     "v": 8,
+     "to": "allies"
+    }
+   ]
+  },
+  "h_flash": {
+   "name": "섬광",
+   "cost": 1,
+   "fx": [
+    {
+     "t": "dmg",
+     "v": 3,
+     "to": "enemy"
+    }
+   ]
+  },
+  "h_aegis": {
+   "name": "성스러운 방패",
+   "cost": 2,
+   "fx": [
+    {
+     "t": "shield",
+     "v": 6,
+     "to": "ally"
+    },
+    {
+     "t": "heal",
+     "v": 3,
+     "to": "ally"
+    }
+   ]
   }
  },
  "combos": [
@@ -663,5 +890,7 @@
  "energyBank": 8,
  "comboCost": 2,
  "drawPerTurn": 2,
- "handMax": 8
+ "handMax": 8,
+ "swapCost": 2,
+ "hpGrow": 2
 }

@@ -76,3 +76,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .up-b .hcard:disabled:not(.picked){opacity:.35}
 @media(min-width:600px){.choices{grid-template-columns:1fr 1fr}.card.k6 .choices{grid-template-columns:1fr}}
 .note{margin:0 0 10px;font-size:.9rem;opacity:.9}
+
+.swapbtn{margin:6px 0 0;padding:6px 12px;border-radius:10px;border:2px dashed #ffd54a;background:rgba(0,0,0,.25);color:#ffd54a;font-weight:700;font-size:14px}
+.swapbtn.on{background:#ffd54a;color:#222}
+.swapbtn:disabled{opacity:.4}
+.hand.swapping .hcard{outline:3px dashed #ffd54a;animation:wob .6s infinite alternate}
+@keyframes wob{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}

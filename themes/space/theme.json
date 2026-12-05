@@ -61,7 +61,12 @@
   "유령 함선",
   "운석 지대",
   "암흑 성운",
-  "우주 대왕의 요새"
+  "우주 대왕의 요새",
+  "얼음 행성",
+  "유령 함대",
+  "강철 소행성대",
+  "블랙홀 가장자리",
+  "황제의 은하"
  ],
  "enemies": {
   "wolf_boss": {
@@ -98,6 +103,26 @@
   },
   "dragon": {
    "name": "우주 용",
+   "sprite": "img:art/mon_dragon.svg"
+  },
+  "ice_wolf": {
+   "name": "얼음별 벌레 대장",
+   "sprite": "img:art/mon_wolf_boss.svg"
+  },
+  "lich": {
+   "name": "유령 제독",
+   "sprite": "img:art/mon_skel_king.svg"
+  },
+  "golem": {
+   "name": "강철 운석왕",
+   "sprite": "img:art/mon_rock_giant.svg"
+  },
+  "dark_witch": {
+   "name": "블랙홀 마녀",
+   "sprite": "img:art/mon_witch.svg"
+  },
+  "dragon_lord": {
+   "name": "우주 용 황제",
    "sprite": "img:art/mon_dragon.svg"
   }
  }
