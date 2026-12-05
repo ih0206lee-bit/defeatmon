@@ -1,7 +1,7 @@
 // 렌더러: 전투 장면(괴물 위, 용사 아래)을 캔버스에 그린다. 규칙은 모른다. 그림은 theme 에서만 가져온다.
 const R = {
   cv: null, ctx: null, cell: 40, cols: 4.6, rows: 3.8, theme: null, game: null,
-  tweens: [], floats: [], objs: [], imgs: {}, shakeAmp: 0, shakeUntil: 0,
+  tweens: [], floats: [], objs: [], fxs: [], imgs: {}, shakeAmp: 0, shakeUntil: 0,
 
   init(canvas, theme, game) {
     this.cv = canvas; this.ctx = canvas.getContext('2d'); this.theme = theme; this.game = game;
@@ -30,7 +30,12 @@ const R = {
     });
   },
   wait(ms) { return new Promise(r => setTimeout(r, ms)); },
-  float(text, gx, gy, color) { this.floats.push({ text, gx, gy, color: color || '#fff', t0: performance.now(), ms: 1000 }); },
+  float(text, gx, gy, color, big) { this.floats.push({ text, gx, gy, color: color || '#fff', t0: performance.now(), ms: big ? 1200 : 1000, big }); },
+  // 타격 연출: 충격 링 / 베기 궤적 / 별 모양 폭발
+  ring(gx, gy, color, big) { this.fxs.push({ k: 'ring', gx, gy, color: color || '#fff', t0: performance.now(), ms: big ? 520 : 380, big }); },
+  slash(gx, gy, color) { this.fxs.push({ k: 'slash', gx, gy, color: color || '#fff', t0: performance.now(), ms: 260 }); },
+  star(gx, gy, color, big) { this.fxs.push({ k: 'star', gx, gy, color: color || '#ffe27a', t0: performance.now(), ms: 360, big }); },
+  impact(gx, gy, color, big) { this.ring(gx, gy, color, big); this.star(gx, gy, color, big); },
   burst(sprite, gx, gy, n) {
     for (let i = 0; i < (n || 6); i++) {
       const a = Math.PI * 2 * i / (n || 6) + Math.random(), o = { sprite, gx, gy, ox: 0, oy: 0, alpha: 1, scale: .4 };
@@ -89,9 +94,25 @@ const R = {
       for (const e of [...g.enemies, ...g.heroes].sort((a, b) => a.vy - b.vy)) this.drawEnt(e, now);
     }
     for (const o of this.objs) this.sprite(o.sprite, (o.gx + .5 + o.ox) * s, (o.gy + .5 + o.oy) * s, s * o.scale, o.alpha);
+    this.fxs = this.fxs.filter(f => {
+      const p = (now - f.t0) / f.ms; if (p >= 1) return false;
+      const x = (f.gx + .5) * s, y = (f.gy + .5) * s, k = f.big ? 1.5 : 1;
+      c.save(); c.globalAlpha = 1 - p; c.strokeStyle = f.color; c.fillStyle = f.color; c.lineCap = 'round';
+      if (f.k === 'ring') { c.lineWidth = s * .12 * (1 - p); c.beginPath(); c.arc(x, y, s * (.15 + p * .75) * k, 0, 7); c.stroke(); }
+      else if (f.k === 'star') {
+        c.lineWidth = s * .09 * (1 - p);
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .3, r0 = s * (.12 + p * .3) * k, r1 = s * (.25 + p * .7) * k;
+          c.beginPath(); c.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); c.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); c.stroke(); }
+      } else if (f.k === 'slash') {
+        const q = Math.min(1, p * 2.2); c.lineWidth = s * .16 * (1 - p * .6);
+        c.beginPath(); c.moveTo(x - s * .5, y - s * .5); c.lineTo(x - s * .5 + s * q, y - s * .5 + s * q); c.stroke();
+        c.lineWidth = s * .06; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(x - s * .5, y - s * .5); c.lineTo(x - s * .5 + s * q, y - s * .5 + s * q); c.stroke();
+      }
+      c.restore(); return true;
+    });
     this.floats = this.floats.filter(f => {
       const p = (now - f.t0) / f.ms; if (p >= 1) return false;
-      c.save(); c.globalAlpha = Math.min(1, 2 - p * 2); this.text(f.text, (f.gx + .5) * s, (f.gy + .1 - p * .8) * s, s * .36, f.color); c.restore(); return true;
+      const pop = f.big ? 1 + .5 * Math.max(0, 1 - p * 5) : 1; c.save(); c.globalAlpha = Math.min(1, 2 - p * 2); this.text(f.text, (f.gx + .5) * s, (f.gy + .1 - p * .8) * s, s * (f.big ? .55 : .36) * pop, f.color); c.restore(); return true;
     });
     c.restore();
   },

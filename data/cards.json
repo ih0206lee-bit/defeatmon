@@ -1,5 +1,4 @@
 {
- "energy": 3,
  "handSize": 4,
  "jobs": {
   "warrior": {
@@ -142,7 +141,7 @@
   },
   "w_big": {
    "name": "대검 일격",
-   "cost": 3,
+   "cost": 4,
    "fx": [
     {
      "t": "dmg",
@@ -260,7 +259,7 @@
   },
   "a_multi": {
    "name": "삼연사",
-   "cost": 2,
+   "cost": 3,
    "fx": [
     {
      "t": "dmg",
@@ -346,7 +345,7 @@
   },
   "m_boom": {
    "name": "폭발",
-   "cost": 3,
+   "cost": 4,
    "fx": [
     {
      "t": "dmg",
@@ -384,7 +383,7 @@
   },
   "m_nova": {
    "name": "별빛 폭발",
-   "cost": 3,
+   "cost": 5,
    "fx": [
     {
      "t": "dmg",
@@ -406,7 +405,7 @@
   },
   "m_glacier": {
    "name": "빙하",
-   "cost": 2,
+   "cost": 3,
    "fx": [
     {
      "t": "freeze",
@@ -482,7 +481,7 @@
   },
   "h_holy": {
    "name": "성스러운 빛",
-   "cost": 2,
+   "cost": 3,
    "fx": [
     {
      "t": "dmg",
@@ -641,5 +640,9 @@
     }
    ]
   }
- ]
+ ],
+ "energyStart": 2,
+ "energyEvery": 2,
+ "energyMax": 4,
+ "energyBank": 6
 }

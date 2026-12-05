@@ -40,7 +40,9 @@ async function boot() {
     if (!menuArmed) { menuArmed = 1; $('btn-menu').textContent = '처음으로?'; setTimeout(() => { menuArmed = 0; $('btn-menu').textContent = '☰'; }, 2500); return; }
     menuArmed = 0; $('btn-menu').textContent = '☰'; Game.phase = 'over'; show('setup');
   };
-  $('btn-end').onclick = () => Game.endTurn();
+  $('btn-end').onclick = () => { SFX.play('tap'); Game.endTurn(); };
+  $('btn-sound').onclick = () => { SFX.on = !SFX.on; $('btn-sound').textContent = SFX.on ? '🔊' : '🔇'; if (SFX.on) SFX.play('tap'); };
+  document.addEventListener('pointerdown', () => SFX.init(), { once: false });
   $('board').addEventListener('pointerdown', e => { const [x, y] = R.pick(e.clientX, e.clientY); Game.tapAt(x, y); });
   $('up-next').onclick = () => { show('game'); R.resize(); Game.startStage(Game.stage + 1); };
 }
@@ -79,11 +81,11 @@ async function start() {
 function hud() {
   const g = Game;
   $('hud-stage').textContent = `🚩 ${g.stage + 1}/${g.cfg.stages.length} ${S.theme.stages[g.stage] || ''}`;
-  $('hud-turn').textContent = `⏱️ ${g.turn}턴`;
+  $('hud-turn').textContent = `⏱️ ${g.turn}턴 · 포인트 +${g.income()}`;
   $('btn-end').disabled = g.phase !== 'player';
   $('tabs').innerHTML = g.heroes.map(h => `<button class="tab ${h === g.selected ? 'on' : ''} ${h.hp <= 0 ? 'down' : ''}" data-id="${h.id}">
-    <span class="sp">${Theme.html(h.hp > 0 ? h.sprite : '💤')}</span>❤️${h.hp} ⚡${h.energy}${h.shield ? ' 🛡️' + h.shield : ''}</button>`).join('');
-  $('tabs').onclick = e => { const b = e.target.closest('.tab'); if (b) g.select(g.heroes.find(h => h.id == b.dataset.id)); };
+    <span class="sp">${Theme.html(h.hp > 0 ? h.sprite : '💤')}</span>❤️${h.hp} ⚡${h.energy}/${S.cards.energyBank}${h.shield ? ' 🛡️' + h.shield : ''}</button>`).join('');
+  $('tabs').onclick = e => { const b = e.target.closest('.tab'); if (b) SFX.play('tap'); if (b) g.select(g.heroes.find(h => h.id == b.dataset.id)); };
   renderHand();
 }
 function renderHand() {
@@ -110,7 +112,7 @@ function askQuiz(ctx) {
   return new Promise(resolve => {
     box.className = 'card' + (hero.level === 'kid6' ? ' k6' : '');
     modal.classList.remove('hidden');
-    const done = (ok, label) => { const r = box.querySelector('.res'); if (r) r.textContent = label; setTimeout(() => { modal.classList.add('hidden'); resolve(ok); }, 1100); };
+    const done = (ok, label) => { SFX.play(ok ? 'good' : 'bad'); const r = box.querySelector('.res'); if (r) r.textContent = label; setTimeout(() => { modal.classList.add('hidden'); resolve(ok); }, 1100); };
     const good = kind === 'defend' ? '👍 방어 성공!' : '👍 효과 100%!', bad = kind === 'defend' ? '😅 조금만 막았어요' : '😅 효과 반감';
     if (hero.level === 'adult') {
       box.innerHTML = `${head}<div class="q">주사위 4 이상이면 성공!</div><div class="art" id="die">🎲</div><button id="roll" class="big">🎲 굴리기</button><div class="res"></div>`;
