@@ -33,7 +33,7 @@ const Game = {
   },
   startStage(i) {
     const st = this.cfg.stages[i]; this.stage = i; this.turn = 1; this.enemies = []; this.selected = null; this.pending = null; this.targets = [];
-    this.heroes.forEach(h => { h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.energy = 0; if (!h.draw) h.draw = this.shuffle(h.deck); h.draw = this.shuffle([...h.draw, ...h.hand]); h.hand = []; h.discard = []; h.alpha = 1; });
+    this.heroes.forEach(h => { h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.energy = 0; if (!h.draw) h.draw = this.shuffle(h.deck); h.hand = h.hand || []; h.discard = []; h.alpha = 1; });
     this.addEnemy(st.boss, true, this.heroes.length / 3); st.minions.forEach(id => this.addEnemy(id, false, 1));
     this.layout(true); this.startPlayerTurn();
   },
@@ -54,9 +54,10 @@ const Game = {
     this.heroes.forEach(h => {
       if (h.hp <= 0) return;
       h.shield = 0; h.energy = Math.min(this.cards.energyBank, h.energy + Math.max(0, this.income() - h.curse)); h.curse = 0;
-      h.draw = this.shuffle([...h.draw, ...h.hand]); h.hand = []; this.drawCards(h, this.cards.handSize);
+      this.drawCards(h, Math.min(h.hand.length ? this.cards.drawPerTurn : this.cards.handSize, this.cards.handMax - h.hand.length));
     });
     if (this.outOfCards()) return this.gameOver(false, '카드를 모두 써 버렸어요… 괴물을 못 이겼어요');
+    this.chain = 0;
     this.phase = 'player'; this.selected = this.living()[0] || null; this.pending = null; this.targets = [];
     SFX.play('turn'); this.hooks.hud(); this.msg(`${this.turn}턴! 포인트 +${this.income()} · 안 쓰면 모여요(최대 ${this.cards.energyBank})`);
   },
@@ -118,7 +119,13 @@ const Game = {
       if (mult === 2) SFX.play('combo');
       R.float(mult === 2 ? '🔗 콤보 대성공! x2' : mult === 1 ? '🔗 콤보!' : '🔗 콤보 약해요', h.vx, h.vy - .6, mult === 2 ? '#ffd54a' : '#fff');
     }
+    this.chain = (this.chain || 0) + 1;
+    if (this.chain >= 2) { const b = Math.min(4, this.chain - 1); mult *= 1 + .25 * b; SFX.play('combo'); R.float(`🔥 ${this.chain}연속! 효과 +${b * 25}%`, h.vx, h.vy - .9, '#ff9f43', true); }
     await this.applyFx(p.fx, h, target, mult);
+    if (this.chain >= 3 && this.chain % 3 === 0 && this.enemies.some(e => e.boss)) {
+      const v = 2 + this.chain; SFX.play('boom'); R.shake(10, 300); R.float(`💥 연속 폭발! 전체 ${v}`, COLS / 2 - .5, ENEMY_Y + .6, '#ffd54a', true);
+      for (const e of [...this.enemies]) { R.ring(e.vx, e.vy, '#ffd54a'); R.star && R.star(e.vx, e.vy, '#ffd54a'); await this.hurtEnemy(e, v, true); }
+    }
     if (!this.enemies.some(e => e.boss)) return this.finishStage();
     if (this.outOfCards()) return this.gameOver(false, '카드를 모두 써 버렸어요… 괴물을 못 이겼어요');
     this.phase = 'player'; this.passTo(h);
@@ -128,7 +135,7 @@ const Game = {
     const n = this.heroes.length, start = this.heroes.indexOf(from);
     const can = h => h.hp > 0 && h.energy > 0 && h.hand.some(id => this.card(id).cost <= h.energy);
     for (let k = 1; k <= n; k++) { const h = this.heroes[(start + k) % n]; if (can(h)) {
-      this.selected = h; this.hooks.hud(); this.msg(h === from ? `${h.name}, 한 번 더!` : `👉 ${h.name} 차례! 태블릿을 넘겨주세요`); return; } }
+      this.selected = h; this.hooks.hud(); this.msg((this.chain ? `🔥 ${this.chain}연속! ` : '') + (h === from ? `${h.name}, 한 번 더!` : `👉 ${h.name} 차례! 태블릿을 넘겨주세요`)); return; } }
     this.hooks.hud(); this.msg('모두 카드를 다 썼어요! ▶ 턴 끝을 눌러요');
   },
 

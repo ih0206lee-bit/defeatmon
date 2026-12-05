@@ -661,5 +661,7 @@
  "energyEvery": 2,
  "energyMax": 5,
  "energyBank": 8,
- "comboCost": 2
+ "comboCost": 2,
+ "drawPerTurn": 2,
+ "handMax": 8
 }
