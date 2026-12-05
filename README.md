@@ -44,8 +44,8 @@ GitHub Pages(Settings → Pages)를 켜면 폰에서 바로 열 수 있습니다
 ```
 data/cards.json       직업(체력/덱/보상 카드), 카드(비용·효과), 연계 기술
 data/game.json        괴물 능력(체력/행동 패턴/부활), 스테이지 구성
-data/quiz/kid6.json   난이도 1~2 (6~7살) 91장, 보기 3개
-data/quiz/kid10.json  난이도 3~7 (8~12살) 240장, 보기 4개 (역사·과학·수학·영어·상식)
+data/quiz/kid6.json   난이도 1~2 (6~7살) 약 135장, 보기 3개
+data/quiz/kid10.json  난이도 3~7 (8~12살) 약 410장, 보기 4개 (역사·과학·수학·영어·상식)
 js/game.js            규칙 (카드 효과, 콤보, 괴물 턴)  — 그림을 모름
 js/sfx.js             효과음
 js/render.js          캔버스 연출 (그림은 theme 에서만)
