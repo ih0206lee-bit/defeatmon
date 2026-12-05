@@ -7,12 +7,16 @@
    "deck": [
     "w_slash",
     "w_slash",
-    "w_slash",
     "w_guard",
     "w_guard",
     "w_taunt",
+    "w_taunt",
     "w_smash",
-    "w_sweep"
+    "w_smash",
+    "w_sweep",
+    "w_sweep",
+    "w_big",
+    "w_big"
    ],
    "pool": [
     "w_big",
@@ -26,12 +30,16 @@
    "deck": [
     "a_quick",
     "a_quick",
-    "a_quick",
     "a_snipe",
     "a_snipe",
     "a_rain",
+    "a_rain",
     "a_roll",
-    "a_roll"
+    "a_roll",
+    "a_weak",
+    "a_weak",
+    "a_multi",
+    "a_multi"
    ],
    "pool": [
     "a_weak",
@@ -46,10 +54,14 @@
     "m_fire",
     "m_fire",
     "m_bolt",
+    "m_bolt",
     "m_ice",
     "m_ice",
     "m_boom",
+    "m_boom",
     "m_ward",
+    "m_ward",
+    "m_rain",
     "m_rain"
    ],
    "pool": [
@@ -64,12 +76,16 @@
    "deck": [
     "h_heal",
     "h_heal",
-    "h_heal",
     "h_bless",
     "h_bless",
     "h_ray",
     "h_ray",
-    "h_mass"
+    "h_mass",
+    "h_mass",
+    "h_holy",
+    "h_holy",
+    "h_wall",
+    "h_wall"
    ],
    "pool": [
     "h_holy",

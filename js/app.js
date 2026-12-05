@@ -84,7 +84,7 @@ function hud() {
   $('hud-turn').textContent = `⏱️ ${g.turn}턴 · 포인트 +${g.income()}`;
   $('btn-end').disabled = g.phase !== 'player';
   $('tabs').innerHTML = g.heroes.map(h => `<button class="tab ${h === g.selected ? 'on' : ''} ${h.hp <= 0 ? 'down' : ''}" data-id="${h.id}">
-    <span class="sp">${Theme.html(h.hp > 0 ? h.sprite : '💤')}</span>❤️${h.hp} ⚡${h.energy}/${S.cards.energyBank}${h.shield ? ' 🛡️' + h.shield : ''}</button>`).join('');
+    <span class="sp">${Theme.html(h.hp > 0 ? h.sprite : '💤')}</span>❤️${h.hp} ⚡${h.energy}/${S.cards.energyBank} 🂠${h.draw.length + h.hand.length}${h.shield ? ' 🛡️' + h.shield : ''}</button>`).join('');
   $('tabs').onclick = e => { const b = e.target.closest('.tab'); if (b) SFX.play('tap'); if (b) g.select(g.heroes.find(h => h.id == b.dataset.id)); };
   renderHand();
 }
@@ -95,7 +95,7 @@ function renderHand() {
   el.innerHTML = combos.map(({ combo, partner }, k) => `<button class="hcard combo" data-k="${k}">${cardHtml(combo, { cost: '1+1', art: '🔗' + Theme.html(partner.sprite) })}</button>`).join('')
     + h.hand.map((id, i) => { const c = g.card(id);
       return `<button class="hcard ${h.energy < c.cost ? 'dis' : ''} ${g.pending && g.pending.i === i ? 'sel' : ''}" data-i="${i}">${cardHtml(c)}</button>`; }).join('');
-  if (!el.innerHTML) el.innerHTML = '<div class="msg">카드가 없어요. 턴 끝을 눌러요</div>';
+  if (!el.innerHTML) el.innerHTML = '<div class="msg">이번 턴 카드가 없어요. 턴 끝을 눌러요</div>';
   el.onclick = e => { const b = e.target.closest('.hcard'); if (!b) return;
     if (b.dataset.k != null) g.clickCombo(+b.dataset.k); else g.clickCard(+b.dataset.i); };
 }
@@ -146,20 +146,20 @@ function stageClear() {
   let left = Game.heroes.length; $('up-next').disabled = true; $('up-list').innerHTML = '';
   Game.heroes.forEach(h => {
     const div = document.createElement('div'); div.className = 'up';
-    div.innerHTML = `<div class="up-h">${Theme.html(h.sprite)} <b>${h.name}</b> <small>덱 ${h.deck.length}장</small></div><div class="up-b"></div>`;
+    div.innerHTML = `<div class="up-h">${Theme.html(h.sprite)} <b>${h.name}</b> <small>남은 카드 ${h.draw.length}장</small></div><div class="up-b"></div>`;
     const row = div.querySelector('.up-b');
     Game.rewardChoices(h).forEach(id => {
       const b = document.createElement('button'); b.className = 'hcard wide'; b.innerHTML = cardHtml(Game.card(id));
-      b.onclick = () => { if (div.dataset.done) return; div.dataset.done = 1; h.deck.push(id); b.classList.add('picked');
+      b.onclick = () => { if (div.dataset.done) return; div.dataset.done = 1; h.deck.push(id); h.draw.push(id); b.classList.add('picked');
         row.querySelectorAll('button').forEach(x => x.disabled = true); b.disabled = true; if (--left === 0) $('up-next').disabled = false; };
       row.appendChild(b);
     });
     $('up-list').appendChild(div);
   });
 }
-function over(win) {
+function over(win, why) {
   show('end');
   $('end-title').textContent = win ? S.theme.messages.win : S.theme.messages.lose;
-  $('end-text').textContent = `물리친 괴물: ${Game.kills}마리`;
+  $('end-text').textContent = `${why ? why + ' · ' : ''}물리친 괴물: ${Game.kills}마리`;
 }
 boot();

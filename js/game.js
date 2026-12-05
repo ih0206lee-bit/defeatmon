@@ -19,7 +19,7 @@ const Game = {
       const j = this.cards.jobs[p.job], tj = this.theme.jobs[p.job];
       return { id: this._id++, team: 'h', job: p.job, level: p.level, name: p.name, sprite: tj.sprite, fx: tj.fx, melee: !!j.melee,
         maxhp: j.hp, hp: j.hp, shield: 0, energy: 0, taunt: 0, curse: 0,
-        deck: [...j.deck], draw: [], hand: [], discard: [], vx: 0, vy: HERO_Y, ox: 0, oy: 0, alpha: 1, scale: 1, flash: 0 };
+        deck: [...j.deck], spent: [], draw: null, hand: [], discard: [], vx: 0, vy: HERO_Y, ox: 0, oy: 0, alpha: 1, scale: 1, flash: 0 };
     });
     this.kills = 0; this.startStage(0);
   },
@@ -33,7 +33,7 @@ const Game = {
   },
   startStage(i) {
     const st = this.cfg.stages[i]; this.stage = i; this.turn = 1; this.enemies = []; this.selected = null; this.pending = null; this.targets = [];
-    this.heroes.forEach(h => { h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.energy = 0; h.draw = this.shuffle(h.deck); h.hand = []; h.discard = []; h.alpha = 1; });
+    this.heroes.forEach(h => { h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.energy = 0; if (!h.draw) h.draw = this.shuffle(h.deck); h.draw = this.shuffle([...h.draw, ...h.hand]); h.hand = []; h.discard = []; h.alpha = 1; });
     this.addEnemy(st.boss, true, this.heroes.length / 3); st.minions.forEach(id => this.addEnemy(id, false, 1));
     this.layout(true); this.startPlayerTurn();
   },
@@ -46,7 +46,6 @@ const Game = {
   },
   drawCards(h, n) {
     for (let k = 0; k < n; k++) {
-      if (!h.draw.length) { h.draw = this.shuffle(h.discard); h.discard = []; }
       if (!h.draw.length) break; h.hand.push(h.draw.pop());
     }
   },
@@ -55,8 +54,9 @@ const Game = {
     this.heroes.forEach(h => {
       if (h.hp <= 0) return;
       h.shield = 0; h.energy = Math.min(this.cards.energyBank, h.energy + Math.max(0, this.income() - h.curse)); h.curse = 0;
-      h.discard.push(...h.hand); h.hand = []; this.drawCards(h, this.cards.handSize);
+      h.draw = this.shuffle([...h.draw, ...h.hand]); h.hand = []; this.drawCards(h, this.cards.handSize);
     });
+    if (this.outOfCards()) return this.gameOver(false, '카드를 모두 써 버렸어요… 괴물을 못 이겼어요');
     this.phase = 'player'; this.selected = this.living()[0] || null; this.pending = null; this.targets = [];
     SFX.play('turn'); this.hooks.hud(); this.msg(`${this.turn}턴! 포인트 +${this.income()} · 안 쓰면 모여요(최대 ${this.cards.energyBank})`);
   },
@@ -107,7 +107,7 @@ const Game = {
     const p = this.pending; this.pending = null; this.targets = []; this.phase = 'busy';
     const { h } = p; let mult;
     if (p.kind === 'card') {
-      SFX.play('card'); h.energy -= p.c.cost; h.discard.push(h.hand.splice(p.i, 1)[0]); this.hooks.hud();
+      SFX.play('card'); h.energy -= p.c.cost; h.spent.push(h.hand.splice(p.i, 1)[0]); this.hooks.hud();
       const ok = await this.hooks.quiz({ kind: 'card', hero: h, card: p.c });
       mult = ok ? 1 : .5;
     } else {
@@ -120,6 +120,7 @@ const Game = {
     }
     await this.applyFx(p.fx, h, target, mult);
     if (!this.enemies.some(e => e.boss)) return this.finishStage();
+    if (this.outOfCards()) return this.gameOver(false, '카드를 모두 써 버렸어요… 괴물을 못 이겼어요');
     this.phase = 'player'; this.passTo(h);
   },
   // 한 화면을 돌려가며 쓰므로, 카드를 낸 뒤 다음 용사 차례로 자동으로 넘겨준다
@@ -227,6 +228,7 @@ const Game = {
     if (this.stage >= this.cfg.stages.length - 1) return this.gameOver(true);
     this.hooks.stageClear();
   },
-  rewardChoices(h) { return this.shuffle(this.cards.jobs[h.job].pool).slice(0, 3); },
-  gameOver(win) { SFX.play(win ? 'win' : 'lose'); this.phase = 'over'; this.hooks.over(win); }
+  outOfCards() { return !this.heroes.some(h => h.hp > 0 && (h.hand.length || h.draw.length)); },
+  rewardChoices(h) { const own = id => h.deck.filter(x => x === id).length; return this.shuffle(this.cards.jobs[h.job].pool.filter(id => own(id) < 2)).slice(0, 3); },
+  gameOver(win, why) { SFX.play(win ? 'win' : 'lose'); this.phase = 'over'; this.hooks.over(win, why); }
 };
