@@ -46,7 +46,7 @@ const R = {
   shake(amp, ms) { this.shakeAmp = amp; this.shakeUntil = performance.now() + ms; },
 
   // ---------- 그리기 ----------
-  img(src) { if (!this.imgs[src]) { const i = new Image(); i.src = this.theme.base + src; this.imgs[src] = i; } return this.imgs[src]; },
+  img(src) { const k = this.theme.base + src; if (!this.imgs[k]) { const i = new Image(); i.src = k; this.imgs[k] = i; } return this.imgs[k]; },
   sprite(value, px, py, size, alpha, flip) {
     const c = this.ctx; c.save(); c.globalAlpha = alpha == null ? 1 : alpha;
     if (flip) { c.translate(px, 0); c.scale(-1, 1); c.translate(-px, 0); }
@@ -112,7 +112,8 @@ const R = {
     // 상태 뱃지 (방어막/도발/화상/빙결/저주)
     const b = []; if (e.shield > 0) b.push('🛡️' + e.shield); if (e.taunt) b.push('📢'); if (e.burn > 0) b.push('🔥' + e.burn);
     if (e.frozen > 0) b.push('❄️'); if (e.curse) b.push('💀');
-    b.forEach((t, i) => this.text(t, px, y + s * .3 + i * s * .17, s * .15, '#fff'));
+    if (e.team === 'h') { const w2 = b.length * s * .3; b.forEach((t, i) => this.text(t, px - w2 / 2 + s * .15 + i * s * .3, py - s * .5 * sc - s * .08, s * .17, '#fff')); }
+    else b.forEach((t, i) => this.text(t, px, y + s * .3 + i * s * .17, s * .15, '#fff'));
     // 괴물의 다음 행동 예고
     if (e.team === 'e' && g) {
       const it = g.intentOf(e), top = base - s * .55 * sc - s * .12;

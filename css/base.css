@@ -34,12 +34,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .tab{flex:1;min-width:0;border:3px solid transparent;border-radius:12px;background:#ffffff22;padding:3px 2px;font-size:.78rem;line-height:1.25;text-align:center}
 .tab.on{border-color:var(--accent);background:#ffffff44}
 .tab.down{opacity:.4}
-.tab .sp{font-size:1.5rem;display:block}
+.tab .sp{font-size:1.5rem;display:block;height:2.4rem}
+.tab .sp .ico{width:2.4rem;height:2.4rem}
+.who .ico{width:1.8em;height:1.8em}
 .endbtn{flex:0 0 62px;border:0;border-radius:12px;background:var(--accent);color:#222;font-weight:700;font-size:.9rem}
 .endbtn:disabled{opacity:.4}
 .hand{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 4px;min-height:142px;align-items:stretch}
 .hcard{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:3px solid #0003;border-radius:12px;background:var(--card);color:var(--card-text);padding:6px 4px;position:relative;text-align:center}
-.hcard .cost{position:absolute;left:-6px;top:-8px;width:26px;height:26px;border-radius:50%;background:#3b82f6;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.hcard .cost{position:absolute;left:-6px;top:-8px;min-width:26px;height:26px;padding:0 5px;border-radius:13px;font-size:.85rem;background:#3b82f6;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .hcard .cname{font-weight:700;font-size:.9rem;margin-top:8px}
 .hcard .cart{font-size:1.9rem}
 .hcard .cdesc{font-size:.74rem;line-height:1.25;min-height:2.5em}
@@ -73,3 +75,4 @@ button{font:inherit;cursor:pointer;color:inherit}
 .up-b .hcard.picked{outline:4px solid var(--accent)}
 .up-b .hcard:disabled:not(.picked){opacity:.35}
 @media(min-width:600px){.choices{grid-template-columns:1fr 1fr}.card.k6 .choices{grid-template-columns:1fr}}
+.note{margin:0 0 10px;font-size:.9rem;opacity:.9}

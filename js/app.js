@@ -96,7 +96,7 @@ function renderHand() {
 // ---------- 퀴즈 팝업 ----------
 function askQuiz(ctx) {
   const { kind, hero, card, enemy, partner } = ctx, modal = $('modal'), box = $('modal-card');
-  const sp = Theme.html;
+  const sp = v => Theme.html(v);
   const head = kind === 'defend'
     ? `<div class="who">${sp(hero.sprite)} <b>${hero.name}</b> 방어! ← ${sp(enemy.sprite)} ${enemy.name}의 공격 ${ctx.dmg}<small>맞히면 크게 막고, 틀리면 조금만 막아요</small></div>`
     : kind === 'combo'

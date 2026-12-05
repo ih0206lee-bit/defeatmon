@@ -19,28 +19,28 @@
  "jobs": {
   "warrior": {
    "name": "왕자님",
-   "sprite": "🤴",
+   "sprite": "img:art/hero_warrior.svg",
    "weapon": "보검",
    "armor": "왕관",
    "fx": "💥"
   },
   "archer": {
    "name": "요정 궁수",
-   "sprite": "🧝‍♀️",
+   "sprite": "img:art/hero_archer.svg",
    "weapon": "꽃 활",
    "armor": "날개",
    "fx": "🏹"
   },
   "mage": {
    "name": "마녀 마법사",
-   "sprite": "🧙‍♀️",
+   "sprite": "img:art/hero_mage.svg",
    "weapon": "마법 빗자루",
    "armor": "망토",
    "fx": "✨"
   },
   "healer": {
    "name": "공주님",
-   "sprite": "👸",
+   "sprite": "img:art/hero_healer.svg",
    "weapon": "마법 지팡이",
    "armor": "드레스",
    "fx": "💖"
@@ -66,39 +66,39 @@
  "enemies": {
   "wolf_boss": {
    "name": "큰 나쁜 늑대",
-   "sprite": "🐺"
+   "sprite": "img:art/mon_wolf_boss.svg"
   },
   "wolf": {
    "name": "아기 늑대",
-   "sprite": "🐕"
+   "sprite": "img:art/mon_wolf.svg"
   },
   "skel_king": {
    "name": "유령 왕",
-   "sprite": "👻"
+   "sprite": "img:art/mon_skel_king.svg"
   },
   "skel": {
    "name": "꼬마 유령",
-   "sprite": "🫥"
+   "sprite": "img:art/mon_skel.svg"
   },
   "rock_giant": {
    "name": "심술 거인",
-   "sprite": "🧌"
+   "sprite": "img:art/mon_rock_giant.svg"
   },
   "rock": {
    "name": "돌멩이 요정",
-   "sprite": "🪨"
+   "sprite": "img:art/mon_rock.svg"
   },
   "witch": {
    "name": "마녀",
-   "sprite": "🧙‍♀️"
+   "sprite": "img:art/mon_witch.svg"
   },
   "bat": {
    "name": "박쥐",
-   "sprite": "🦇"
+   "sprite": "img:art/mon_bat.svg"
   },
   "dragon": {
    "name": "심술 용",
-   "sprite": "🐲"
+   "sprite": "img:art/mon_dragon.svg"
   }
  }
 }

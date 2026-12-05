@@ -118,7 +118,15 @@ const Game = {
     }
     await this.applyFx(p.fx, h, target, mult);
     if (!this.enemies.some(e => e.boss)) return this.finishStage();
-    this.phase = 'player'; this.hooks.hud();
+    this.phase = 'player'; this.passTo(h);
+  },
+  // 한 화면을 돌려가며 쓰므로, 카드를 낸 뒤 다음 용사 차례로 자동으로 넘겨준다
+  passTo(from) {
+    const n = this.heroes.length, start = this.heroes.indexOf(from);
+    const can = h => h.hp > 0 && h.energy > 0 && h.hand.some(id => this.card(id).cost <= h.energy);
+    for (let k = 1; k <= n; k++) { const h = this.heroes[(start + k) % n]; if (can(h)) {
+      this.selected = h; this.hooks.hud(); this.msg(h === from ? `${h.name}, 한 번 더!` : `👉 ${h.name} 차례! 태블릿을 넘겨주세요`); return; } }
+    this.hooks.hud(); this.msg('모두 카드를 다 썼어요! ▶ 턴 끝을 눌러요');
   },
 
   // ---------- 효과 ----------
