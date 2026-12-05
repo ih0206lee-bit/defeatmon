@@ -9,13 +9,14 @@ const WHO = { enemy: '괴물', all: '모든 괴물', self: '나', ally: '친구'
 
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id)); }
 function icons() {
-  const f = S.theme.fx; return Object.assign({ dmg: f.hit, shield: f.block, heal: f.heal, freeze: '❄️', burn: '🔥', taunt: '📢', draw: '🃏' }, S.theme.cardIcons || {});
+  const f = S.theme.fx; return Object.assign({ dmg: f.hit, shield: f.block, heal: f.heal, freeze: '❄️', burn: '🔥', taunt: '📢', draw: '🃏', energy: '⚡' }, S.theme.cardIcons || {});
 }
 function describe(c) {
   return c.fx.map(f => ({
     dmg: `피해 ${f.v}${f.to === 'all' ? '(전체)' : ''}`, shield: `방어막 ${f.v}${f.to === 'allies' ? '(모두)' : f.to === 'ally' ? '(친구)' : ''}`,
     heal: `회복 ${f.v}${f.to === 'allies' ? '(모두)' : f.to === 'self' ? '(나)' : ''}`, freeze: `${f.v}턴 얼림${f.to === 'all' ? '(전체)' : ''}`,
-    burn: `화상 ${f.v}${f.to === 'all' ? '(전체)' : ''}`, taunt: '도발', draw: `카드 ${f.v}장`
+    burn: `화상 ${f.v}${f.to === 'all' ? '(전체)' : ''}`, taunt: '도발', draw: `카드 ${f.v}장`,
+    energy: `포인트 +${f.v}${f.to === 'allies' ? '(모두)' : '(친구)'}`
   })[f.t]).join(' · ');
 }
 function cardHtml(c, extra) {

@@ -70,6 +70,12 @@ def headgear(job, th, p, acc):
     if job == "mage":
         hatc = "#d65db1" if th == "fairytale" else "#6c4bd1"
         return f'<ellipse cx="64" cy="38" rx="44" ry="11" fill="{hatc}" {S()}/><path d="M38 38 L66 4 Q72 -2 76 6 L90 38Z" fill="{hatc}" {S()}/><rect x="42" y="31" width="44" height="7" fill="#ffd54a" {S(2)}/>' + star(78, 20, 7, "#ffe27a")
+    if job == "rogue":
+        if th == "fairytale":   # 고양이 귀 두건
+            return f'<path d="M28 54 Q26 18 64 18 Q102 18 100 54 Q64 38 28 54Z" fill="{acc}" {S()}/><path d="M34 30 L36 6 L52 22Z M94 30 L92 6 L76 22Z" fill="{acc}" {S(2.5)}/><path d="M38 26 L39 13 L47 22Z M90 26 L89 13 L81 22Z" fill="#ffb3d9"/>'
+        return f'<path d="M28 54 Q26 14 64 14 Q102 14 100 54 Q64 40 28 54Z" fill="#33333f" {S()}/><rect x="30" y="38" width="68" height="9" rx="4" fill="{acc}" {S(2.5)}/><path d="M98 42 L116 34 M98 44 L114 52" fill="none" stroke="{acc}" stroke-width="5" stroke-linecap="round"/>'
+    if job == "bard":
+        return f'<ellipse cx="64" cy="36" rx="42" ry="10" fill="{acc}" {S()}/><path d="M40 36 Q42 12 64 12 Q88 12 88 36Z" fill="{acc}" {S()}/><path d="M80 18 Q108 -6 118 22 Q100 16 88 30Z" fill="#fff" {S(2.5)}/><rect x="40" y="30" width="48" height="6" fill="#fff" opacity=".7"/>'
     if job == "healer":
         if th == "fairytale":   # 티아라
             return f'<path d="M42 34 L46 18 L56 28 L64 14 L72 28 L82 18 L86 34Z" fill="#ffe27a" {S(2.5)}/><circle cx="64" cy="24" r="3.5" fill="#ff6fa5"/>'
@@ -86,6 +92,10 @@ def handitem(job, th, p, acc):
             o += f'<rect x="88" y="86" width="30" height="13" rx="5" fill="#4a5a8a" {S()}/><rect x="112" y="89" width="12" height="7" rx="3" fill="#7fe8ff" {S(2)}/><rect x="92" y="96" width="8" height="12" rx="3" fill="#333" {S(2)}/>'
         if job == "mage":      # 에너지볼
             o += f'<circle cx="104" cy="86" r="13" fill="#c58cff" opacity=".9" stroke="#fff" stroke-width="2.5"/><circle cx="100" cy="82" r="4" fill="#fff" opacity=".8"/>'
+        if job == "rogue":     # 광선 단검
+            o += f'<g transform="rotate(24 102 90)"><rect x="98" y="58" width="7" height="32" rx="3" fill="#7fe8ff" stroke="#fff" stroke-width="2"/><rect x="94" y="88" width="15" height="5" rx="2" fill="#555" {S(2)}/></g>'
+        if job == "bard":      # 음표 구슬
+            o += f'<circle cx="104" cy="84" r="14" fill="#ffd54a" opacity=".95" stroke="#fff" stroke-width="2.5"/><path d="M100 90 L100 76 L110 74 L110 88" fill="none" {S(2.5)}/><circle cx="98" cy="91" r="3.5" fill="{OUT}"/><circle cx="108" cy="89" r="3.5" fill="{OUT}"/>'
         if job == "healer":    # 구급 상자
             o += f'<rect x="88" y="84" width="26" height="22" rx="5" fill="#fff" {S()}/><rect x="98" y="88" width="6" height="14" fill="#e5484d"/><rect x="94" y="92" width="14" height="6" fill="#e5484d"/>'
         return o
@@ -96,17 +106,22 @@ def handitem(job, th, p, acc):
         o += f'<path d="M100 56 Q122 92 100 124" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M100 58 L100 122" stroke="#fff" stroke-width="1.5"/>'
     if job == "mage":
         o += f'<rect x="20" y="62" width="6" height="52" rx="3" fill="#8a5a2b" {S(2)}/><circle cx="23" cy="58" r="11" fill="#7fd4ff" {S(2.5)}/><circle cx="19" cy="54" r="3.5" fill="#fff" opacity=".9"/>'
+    if job == "rogue":
+        o += f'<g transform="rotate(26 100 94)"><path d="M99 52 L106 92 L92 92Z" fill="#e6edf5" {S(2.5)}/><rect x="93" y="90" width="14" height="5" rx="2" fill="#c78b3b" {S(2)}/><rect x="97" y="95" width="6" height="10" rx="3" fill="#8a5a2b" {S(2)}/></g>'
+        o += f'<g transform="rotate(-26 28 94)"><path d="M28 56 L35 92 L21 92Z" fill="#e6edf5" {S(2.5)}/><rect x="22" y="90" width="14" height="5" rx="2" fill="#c78b3b" {S(2)}/></g>'
+    if job == "bard":
+        o += f'<ellipse cx="98" cy="96" rx="15" ry="19" fill="#c78b3b" {S(2.5)}/><circle cx="98" cy="98" r="5" fill="#5a3a1f"/><rect x="95" y="52" width="6" height="34" rx="3" fill="#8a5a2b" {S(2)}/><path d="M92 90 L104 90 M92 104 L104 104" stroke="#fff" stroke-width="1.5"/>'
     if job == "healer":
         o += f'<rect x="100" y="60" width="6" height="52" rx="3" fill="#c78b3b" {S(2)}/>' + heart(103, 54, 9, "#ff5a7a")
     return o
 
 HERO_PAL = {
- "fantasy": dict(skin="#ffd9b8", legs="#7a5a3a", suit=dict(warrior="#4f7fd1", archer="#5aa469", mage="#7a52c9", healer="#f3f0e8"), acc=dict(warrior="#e5484d", archer="#a8743f", mage="#ffd54a", healer="#f08fb0"),
-                 hair=dict(warrior="#a8561f", archer="#d9a441", mage="#e9e9f2", healer="#f4a6c0")),
- "space": dict(skin="#ffe0c2", legs="#5a6a9a", suit=dict(warrior="#e5484d", archer="#3fa2f0", mage="#8e5bd6", healer="#f4f7fb"), acc=dict(warrior="#ffd54a", archer="#7fe8ff", mage="#ff6fd8", healer="#3fcf8e"),
-                 hair=dict(warrior="#3b2f2f", archer="#2f3b52", mage="#f4a6c0", healer="#5a4a3a")),
- "fairytale": dict(skin="#ffe3cf", legs="#c78bd6", suit=dict(warrior="#ff8fb5", archer="#7fd4a6", mage="#c58cff", healer="#ffd1e6"), acc=dict(warrior="#7fd4ff", archer="#ffd54a", mage="#ff6fa5", healer="#ffb703"),
-                 hair=dict(warrior="#7a4a2b", archer="#f4c542", mage="#4a3a6a", healer="#ffb3d9")),
+ "fantasy": dict(skin="#ffd9b8", legs="#7a5a3a", suit=dict(warrior="#4f7fd1", archer="#5aa469", mage="#7a52c9", healer="#f3f0e8", rogue="#3a3f55", bard="#e6893a"), acc=dict(warrior="#e5484d", archer="#a8743f", mage="#ffd54a", healer="#f08fb0", rogue="#e5484d", bard="#7a3fc9"),
+                 hair=dict(warrior="#a8561f", archer="#d9a441", mage="#e9e9f2", healer="#f4a6c0", rogue="#2b2430", bard="#8a5a2b")),
+ "space": dict(skin="#ffe0c2", legs="#5a6a9a", suit=dict(warrior="#e5484d", archer="#3fa2f0", mage="#8e5bd6", healer="#f4f7fb", rogue="#2f3550", bard="#ff9f43"), acc=dict(warrior="#ffd54a", archer="#7fe8ff", mage="#ff6fd8", healer="#3fcf8e", rogue="#7fe8ff", bard="#ff6fd8"),
+                 hair=dict(warrior="#3b2f2f", archer="#2f3b52", mage="#f4a6c0", healer="#5a4a3a", rogue="#1f1f2b", bard="#c58cff")),
+ "fairytale": dict(skin="#ffe3cf", legs="#c78bd6", suit=dict(warrior="#ff8fb5", archer="#7fd4a6", mage="#c58cff", healer="#ffd1e6", rogue="#8a7fd6", bard="#ffb703"), acc=dict(warrior="#7fd4ff", archer="#ffd54a", mage="#ff6fa5", healer="#ffb703", rogue="#6b5bb5", bard="#ff6fa5"),
+                 hair=dict(warrior="#7a4a2b", archer="#f4c542", mage="#4a3a6a", healer="#ffb3d9", rogue="#4a3a6a", bard="#7a4a2b")),
 }
 
 # ---------- 괴물 ----------

@@ -44,6 +44,20 @@
    "weapon": "마법 지팡이",
    "armor": "드레스",
    "fx": "💖"
+  },
+  "rogue": {
+   "name": "고양이 도둑",
+   "sprite": "img:art/hero_rogue.svg",
+   "weapon": "요술 단검",
+   "armor": "망토",
+   "fx": "🗡️"
+  },
+  "bard": {
+   "name": "피리 부는 요정",
+   "sprite": "img:art/hero_bard.svg",
+   "weapon": "마법 피리",
+   "armor": "깃털 모자",
+   "fx": "🎵"
   }
  },
  "fx": {

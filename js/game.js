@@ -104,7 +104,7 @@ const Game = {
     this.targets = cands; this.phase = 'target'; this.hooks.hud(); this.msg(need === 'enemy' ? '👆 공격할 괴물을 터치!' : '👆 도울 친구를 터치!');
   },
   // 카드 교체: 포인트를 내고 손패 한 장을 버리고, 내 덱에 없는 같은 직업 카드 중 하나를 무작위로 받는다
-  swapPool(h) { const pre = { warrior: 'w_', archer: 'a_', mage: 'm_', healer: 'h_' }[h.job];
+  swapPool(h) { const pre = { warrior: 'w_', archer: 'a_', mage: 'm_', healer: 'h_', rogue: 'r_', bard: 'b_' }[h.job];
     return Object.keys(this.cards.cards).filter(id => id.startsWith(pre) && !h.deck.includes(id)); },
   swapCard(i) {
     const h = this.selected; if (this.phase !== 'player' || !h || !h.hand[i]) return;
@@ -171,6 +171,7 @@ const Game = {
       else if (f.t === 'freeze') enTargets(f.to).forEach(e => { if (this.enemies.includes(e)) { e.frozen = Math.min(2, sc(f.v)); SFX.play('freeze'); R.impact(e.vx, e.vy, '#bfeaff'); R.float('❄️ 얼음!', e.vx, e.vy, '#7fd4ff'); } });
       else if (f.t === 'shield') heroTargets(f.to).forEach(h => { if (h.hp > 0) { const v = sc(f.v); h.shield += v; SFX.play('shield'); R.ring(h.vx, h.vy, '#7fd4ff'); R.float('+' + v + '🛡️', h.vx, h.vy, '#7fd4ff'); } });
       else if (f.t === 'heal') heroTargets(f.to).forEach(h => { if (h.hp > 0) { const v = sc(f.v); h.hp = Math.min(h.maxhp, h.hp + v); SFX.play('heal'); R.ring(h.vx, h.vy, '#7dff9a'); R.float('+' + v, h.vx, h.vy, '#4cd964'); R.burst('💚', h.vx, h.vy, 4); } });
+      else if (f.t === 'energy') heroTargets(f.to).forEach(h => { if (h.hp > 0) { const v = sc(f.v); h.energy = Math.min(this.cards.energyBank, h.energy + v); SFX.play('pop'); R.ring(h.vx, h.vy, '#ffd54a'); R.float('+' + v + '⚡', h.vx, h.vy, '#ffd54a'); } });
       else if (f.t === 'taunt') { src.taunt = 1; SFX.play('block'); R.float('📢 도발!', src.vx, src.vy, '#ffd54a'); }
       else if (f.t === 'draw') this.drawCards(src, mult >= 1 ? f.v : Math.floor(f.v * mult));
       this.hooks.hud(); await R.wait(120);
