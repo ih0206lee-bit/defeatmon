@@ -23,23 +23,21 @@
 
   <section id="game" class="screen hidden">
     <div class="hud">
-      <span id="hud-stage"></span><span id="hud-castle"></span><span id="hud-turn"></span>
+      <span id="hud-stage"></span><span id="hud-turn"></span>
       <button id="btn-menu" class="mini">☰</button>
     </div>
     <div class="board-wrap"><canvas id="board"></canvas></div>
     <div id="msg" class="msg"></div>
-    <div class="dock">
-      <div id="sel-info" class="sel-info">용사를 터치하세요</div>
-      <div class="btns">
-        <button id="btn-wait" class="small">💤 대기</button>
-        <button id="btn-end" class="small go">▶ 턴 끝</button>
-      </div>
+    <div class="row">
+      <div id="tabs" class="tabs"></div>
+      <button id="btn-end" class="endbtn">▶<br>턴 끝</button>
     </div>
+    <div id="hand" class="hand"></div>
   </section>
 
   <section id="upgrade" class="screen hidden">
     <div class="panel">
-      <h2 id="up-title">스테이지 클리어! 장비를 강화해요</h2>
+      <h2 id="up-title">스테이지 클리어! 새 카드를 골라요</h2>
       <div id="up-list"></div>
       <button id="up-next" class="big" disabled>다음 스테이지 ▶</button>
     </div>

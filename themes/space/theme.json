@@ -31,13 +31,6 @@
    "armor": "헬멧",
    "fx": "⚡"
   },
-  "trapper": {
-   "name": "지뢰 기술자",
-   "sprite": "🤖",
-   "weapon": "지뢰",
-   "armor": "방어막",
-   "fx": "🔩"
-  },
   "mage": {
    "name": "포스 마법사",
    "sprite": "🧑‍🔬",
@@ -53,28 +46,6 @@
    "fx": "💚"
   }
  },
- "monsters": [
-  {
-   "name": "외계 벌레",
-   "sprite": "👾"
-  },
-  {
-   "name": "비행접시",
-   "sprite": "🛸"
-  },
-  {
-   "name": "전투 로봇",
-   "sprite": "🤖"
-  },
-  {
-   "name": "운석",
-   "sprite": "☄️"
-  },
-  {
-   "name": "우주 대왕",
-   "sprite": "👽"
-  }
- ],
  "fx": {
   "trap": "💣",
   "hit": "💫",
@@ -84,5 +55,50 @@
  "messages": {
   "win": "🎉 우주 대왕을 물리쳤다! 은하가 평화로워졌어요!",
   "lose": "😢 우주 기지가 무너졌어요... 다시 출동할까요?"
+ },
+ "stages": [
+  "벌레 행성",
+  "유령 함선",
+  "운석 지대",
+  "암흑 성운",
+  "우주 대왕의 요새"
+ ],
+ "enemies": {
+  "wolf_boss": {
+   "name": "벌레 여왕",
+   "sprite": "👾"
+  },
+  "wolf": {
+   "name": "외계 벌레",
+   "sprite": "🐛"
+  },
+  "skel_king": {
+   "name": "유령 함장",
+   "sprite": "👻"
+  },
+  "skel": {
+   "name": "로봇 병사",
+   "sprite": "🤖"
+  },
+  "rock_giant": {
+   "name": "운석 거인",
+   "sprite": "☄️"
+  },
+  "rock": {
+   "name": "운석 조각",
+   "sprite": "🌑"
+  },
+  "witch": {
+   "name": "암흑 마녀",
+   "sprite": "👽"
+  },
+  "bat": {
+   "name": "우주 박쥐",
+   "sprite": "🦇"
+  },
+  "dragon": {
+   "name": "우주 용",
+   "sprite": "🐲"
+  }
  }
 }

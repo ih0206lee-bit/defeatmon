@@ -1,242 +1,216 @@
-// 게임 규칙. 그림은 모른다(R 에 애니메이션만 요청). 퀴즈/화면은 hooks 로 app.js 에 맡긴다.
+// 게임 규칙(카드/콤보/괴물 행동). 그림은 모른다(R 에 연출만 요청). 퀴즈/화면은 hooks 로 app.js 에 맡긴다.
+const COLS = 4.6, HERO_Y = 2.35, ENEMY_Y = .6;
 const Game = {
-  cfg: null, theme: null, hooks: null,
-  heroes: [], monsters: [], traps: [], spawns: [],
-  stage: 0, turn: 1, castle: 5, phase: 'idle', busy: false,
-  selected: null, hl: { move: [], target: [], color: null }, kills: 0, _id: 1,
+  cfg: null, cards: null, theme: null, hooks: null,
+  heroes: [], enemies: [], stage: 0, turn: 1, phase: 'idle', selected: null, pending: null, targets: [], kills: 0, _id: 1,
 
-  dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); },
-  isPath(x, y) { return R.pathIdx[x + ',' + y] != null; },
-  heroAt(x, y) { return this.heroes.find(h => h.x === x && h.y === y); },
-  monAt(x, y) { return this.monsters.find(m => m.x === x && m.y === y); },
+  shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
   living() { return this.heroes.filter(h => h.hp > 0); },
   msg(t) { this.hooks.msg(t); },
+  card(id) { return this.cards.cards[id]; },
+  intentOf(e) {
+    const it = e.pat[e.idx % e.pat.length], b = e.bonus || 0;
+    return ({ attack: `⚔️${it.v + b}`, aoe: `☄️${it.v + b}`, shield: `🛡️${it.v}`, summon: '➕소환', curse: '💀저주', rage: '😡분노' })[it.t];
+  },
 
   // ---------- 시작 ----------
   newGame(party) {
-    this.heroes = party.map((p, i) => {
-      const j = this.cfg.jobs[p.job], tj = this.theme.jobs[p.job];
-      return { id: this._id++, team: 'h', job: p.job, level: p.level, name: p.name, sprite: tj.sprite, kind: j.kind,
-        maxhp: j.hp, hp: j.hp, move: j.move, range: j.range, power: j.power, weaponLv: 0, armorLv: 0,
-        x: 0, y: 0, vx: 0, vy: 0, ox: 0, oy: 0, done: false, moved: false, alpha: 1, scale: 1, flash: 0 };
+    this.heroes = party.map(p => {
+      const j = this.cards.jobs[p.job], tj = this.theme.jobs[p.job];
+      return { id: this._id++, team: 'h', job: p.job, level: p.level, name: p.name, sprite: tj.sprite, fx: tj.fx, melee: !!j.melee,
+        maxhp: j.hp, hp: j.hp, shield: 0, energy: this.cards.energy, taunt: 0, curse: 0,
+        deck: [...j.deck], draw: [], hand: [], discard: [], vx: 0, vy: HERO_Y, ox: 0, oy: 0, alpha: 1, scale: 1, flash: 0 };
     });
-    this.castle = this.cfg.castleHp; this.kills = 0; this.stage = 0;
-    this.startStage(0);
+    this.kills = 0; this.startStage(0);
+  },
+  addEnemy(id, boss, scale) {
+    const d = this.cfg.enemies[id], te = this.theme.enemies[id] || { name: id, sprite: '❓' };
+    const hp = Math.max(1, Math.round(d.hp * (boss ? scale : 1)));
+    const e = { id: this._id++, team: 'e', eid: id, boss, name: te.name, sprite: te.sprite, hp, maxhp: hp, shield: 0, burn: 0, frozen: 0,
+      idx: 0, bonus: 0, pat: d.pattern, revive: d.revive || 0, revived: false, vx: 0, vy: ENEMY_Y, ox: 0, oy: 0, alpha: 1, scale: boss ? 1.4 : 1, flash: 0, pop: 0 };
+    this.enemies.push(e); R.tween(e, { pop: 1 }, 350, t => 1 - Math.pow(1 - t, 3) * Math.cos(t * 6));
+    return e;
   },
   startStage(i) {
-    this.stage = i; this.turn = 1; this.monsters = []; this.traps = []; this.selected = null; this.clearHl();
-    this.spawns = this.cfg.stages[i].spawns.map(s => ({ ...s, done: false }));
-    this.heroes.forEach((h, k) => {
-      const [x, y] = this.cfg.heroStart[k]; h.x = h.vx = x; h.y = h.vy = y;
-      h.hp = h.maxhp; h.done = h.moved = false; h.ox = h.oy = 0; h.alpha = 1;
+    const st = this.cfg.stages[i]; this.stage = i; this.turn = 1; this.enemies = []; this.selected = null; this.pending = null; this.targets = [];
+    this.heroes.forEach(h => { h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.draw = this.shuffle(h.deck); h.hand = []; h.discard = []; h.alpha = 1; });
+    this.addEnemy(st.boss, true, this.heroes.length / 3); st.minions.forEach(id => this.addEnemy(id, false, 1));
+    this.layout(true); this.startPlayerTurn();
+  },
+  layout(snap) {
+    const slot = (i, n) => (COLS - n) / 2 + i;
+    this.heroes.forEach((h, i) => { h.vx = slot(i, this.heroes.length); h.vy = HERO_Y; });
+    const others = this.enemies.filter(e => !e.boss), boss = this.enemies.find(e => e.boss);
+    const order = [...others.filter((_, i) => i % 2 === 0), ...(boss ? [boss] : []), ...others.filter((_, i) => i % 2 === 1)];
+    order.forEach((e, i) => { const x = slot(i, order.length); if (snap) e.vx = x; else R.tween(e, { vx: x }, 300); });
+  },
+  drawCards(h, n) {
+    for (let k = 0; k < n; k++) {
+      if (!h.draw.length) { h.draw = this.shuffle(h.discard); h.discard = []; }
+      if (!h.draw.length) break; h.hand.push(h.draw.pop());
+    }
+  },
+  startPlayerTurn() {
+    this.heroes.forEach(h => {
+      if (h.hp <= 0) return;
+      h.shield = 0; h.energy = Math.max(0, this.cards.energy - h.curse); h.curse = 0;
+      h.discard.push(...h.hand); h.hand = []; this.drawCards(h, this.cards.handSize);
     });
-    this.castle = Math.min(this.cfg.castleHp, this.castle + (i ? 1 : 0));
-    this.phase = 'player'; this.busy = false;
-    this.spawnNow();
-    this.hooks.hud(); this.msg(`스테이지 ${i + 1}: ${this.cfg.stages[i].name}`);
+    this.phase = 'player'; this.selected = this.living()[0] || null; this.pending = null; this.targets = [];
+    this.hooks.hud(); this.msg(`${this.turn}턴! 카드를 내서 괴물을 물리쳐요`);
   },
-  spawnNow() {
-    const p0 = this.cfg.path[0];
-    for (const s of this.spawns) {
-      if (s.done || s.turn > this.turn) continue;
-      if (this.monAt(p0[0], p0[1])) continue;
-      s.done = true;
-      const m = { id: this._id++, team: 'm', kind: s.kind, sprite: this.theme.monsters[s.kind].sprite, name: this.theme.monsters[s.kind].name,
-        hp: s.hp, maxhp: s.hp, atk: s.atk, speed: s.speed, pi: 0, x: p0[0], y: p0[1], vx: p0[0], vy: p0[1], ox: 0, oy: 0,
-        scale: s.scale || 1, alpha: 1, flash: 0, pop: 0 };
-      this.monsters.push(m);
-      R.tween(m, { pop: 1 }, 350, t => 1 - Math.pow(1 - t, 3) * Math.cos(t * 6));
-    }
-  },
-  stageCleared() { return this.spawns.every(s => s.done) && this.monsters.length === 0; },
 
-  // ---------- 선택 / 하이라이트 ----------
-  clearHl() { this.hl = { move: [], target: [], color: null }; },
-  // 용사는 길을 건너 다닐 수 있지만(괴물이 없는 칸), 멈추는 곳은 풀밭이어야 한다
-  canWalk(x, y) {
-    const P = this.cfg.path, c = P[P.length - 1];
-    return x >= 0 && y >= 0 && x < this.cfg.cols && y < this.cfg.rows && !this.monAt(x, y) && !(x === c[0] && y === c[1]);
+  // ---------- 입력 ----------
+  select(h) { if (this.phase === 'player' && h.hp > 0) { this.selected = h; this.hooks.hud(); } },
+  tapAt(ux, uy) {
+    let best = null, bd = .62;
+    for (const e of [...this.heroes, ...this.enemies]) {
+      const d = Math.hypot(ux - (e.vx + .5), uy - (e.vy + .5) - .05); if (d < bd * (e.scale || 1)) { bd = d / (e.scale || 1); best = e; }
+    }
+    if (this.phase === 'target') { if (best && this.targets.includes(best)) return this.runPending(best); return this.cancel(); }
+    if (this.phase === 'player' && best && best.team === 'h') this.select(best);
   },
-  canStop(x, y, self) { const o = this.heroAt(x, y); return !this.isPath(x, y) && (!o || o === self); },
-  moveCells(h) {
-    const out = [], seen = new Set([h.x + ',' + h.y]); let fr = [[h.x, h.y, 0]];
-    while (fr.length) {
-      const [x, y, d] = fr.shift(); if (d >= h.move) continue;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
-        if (seen.has(k) || !this.canWalk(nx, ny)) continue;
-        seen.add(k); fr.push([nx, ny, d + 1]);
-        if (this.canStop(nx, ny, h)) out.push([nx, ny]);
-      }
+  needFor(fx) { return fx.some(f => f.to === 'enemy') ? 'enemy' : fx.some(f => f.to === 'ally') ? 'ally' : null; },
+  availableCombos(h) {
+    if (!h || h.hp <= 0 || h.energy < 1) return [];
+    const out = [];
+    for (const c of this.cards.combos) {
+      if (!c.jobs.includes(h.job)) continue;
+      const other = c.jobs.find(j => j !== h.job), p = this.living().find(x => x !== h && x.job === other && x.energy >= 1);
+      if (p) out.push({ combo: c, partner: p });
     }
     return out;
   },
-  targetCells(h) {
-    const out = [], P = this.cfg.path, castle = P[P.length - 1];
-    if (h.kind === 'attack') this.monsters.forEach(m => { if (this.dist(h, m) <= h.range) out.push([m.x, m.y]); });
-    else if (h.kind === 'heal') this.living().forEach(a => { if (a.hp < a.maxhp && this.dist(h, a) <= h.range) out.push([a.x, a.y]); });
-    else for (const [x, y] of P) {
-      if (x === castle[0] && y === castle[1]) continue;
-      if (this.dist(h, { x, y }) > h.range) continue;
-      if (h.kind === 'trap' && (this.traps.some(t => t.x === x && t.y === y) || this.traps.length >= this.cfg.maxTraps || this.monAt(x, y))) continue;
-      out.push([x, y]);
+  clickCard(i) {
+    if (this.phase === 'target') return this.cancel();
+    if (this.phase !== 'player') return;
+    const h = this.selected, c = this.card(h.hand[i]);
+    if (h.energy < c.cost) { this.msg('포인트가 부족해요!'); return; }
+    this.begin({ kind: 'card', h, i, c, fx: c.fx });
+  },
+  clickCombo(k) {
+    if (this.phase === 'target') return this.cancel();
+    if (this.phase !== 'player') return;
+    const av = this.availableCombos(this.selected)[k]; if (!av) return;
+    this.begin({ kind: 'combo', h: this.selected, partner: av.partner, c: av.combo, fx: av.combo.fx });
+  },
+  begin(p) {
+    const need = this.needFor(p.fx); this.pending = p;
+    if (!need) return this.runPending(null);
+    const cands = need === 'enemy' ? this.enemies : this.living();
+    if (need === 'enemy' && cands.length === 1) return this.runPending(cands[0]);
+    this.targets = cands; this.phase = 'target'; this.hooks.hud(); this.msg(need === 'enemy' ? '👆 공격할 괴물을 터치!' : '👆 도울 친구를 터치!');
+  },
+  cancel() { this.pending = null; this.targets = []; this.phase = 'player'; this.hooks.hud(); this.msg('취소했어요'); },
+  async runPending(target) {
+    const p = this.pending; this.pending = null; this.targets = []; this.phase = 'busy';
+    const { h } = p; let mult;
+    if (p.kind === 'card') {
+      h.energy -= p.c.cost; h.discard.push(h.hand.splice(p.i, 1)[0]); this.hooks.hud();
+      const ok = await this.hooks.quiz({ kind: 'card', hero: h, card: p.c });
+      mult = ok ? 1 : .5;
+    } else {
+      h.energy--; p.partner.energy--; this.hooks.hud();
+      const a = await this.hooks.quiz({ kind: 'combo', hero: h, partner: p.partner, card: p.c });
+      const b = await this.hooks.quiz({ kind: 'combo', hero: p.partner, partner: h, card: p.c });
+      mult = a && b ? 2 : (a || b) ? 1 : .5;
+      R.float(mult === 2 ? '🔗 콤보 대성공! x2' : mult === 1 ? '🔗 콤보!' : '🔗 콤보 약해요', h.vx, h.vy - .6, mult === 2 ? '#ffd54a' : '#fff');
     }
-    return out;
+    await this.applyFx(p.fx, h, target, mult);
+    if (!this.enemies.some(e => e.boss)) return this.finishStage();
+    this.phase = 'player'; this.hooks.hud();
   },
-  refreshHl() {
-    const h = this.selected; if (!h) return this.clearHl();
-    this.hl.move = (h.moved || h.done) ? [] : this.moveCells(h);
-    this.hl.target = h.done ? [] : this.targetCells(h);
-    this.hl.color = h.kind === 'trap' ? 'rgba(255,190,40,' : h.kind === 'heal' ? 'rgba(60,220,110,' : 'rgba(255,70,70,';
-  },
-  select(h) { this.selected = h; this.refreshHl(); this.hooks.select(h); },
-  deselect() { this.selected = null; this.clearHl(); this.hooks.select(null); },
 
-  // ---------- 플레이어 입력 ----------
-  async tap(x, y) {
-    if (this.busy || this.phase !== 'player') return;
-    const h = this.selected, has = (arr) => arr.some(c => c[0] === x && c[1] === y);
-    if (h && has(this.hl.move)) return this.doMove(h, x, y);
-    if (h && has(this.hl.target)) return this.doAct(h, x, y);
-    const o = this.heroAt(x, y);
-    if (o && o.hp > 0 && !o.done) this.select(o); else this.deselect();
-  },
-  async stepTo(e, x, y, ms) {
-    e.moving = true; e.x = x; e.y = y;
-    await R.tween(e, { vx: x, vy: y }, ms || 170, t => t);
-    e.moving = false;
-  },
-  async doMove(h, x, y) {
-    this.busy = true; this.clearHl();
-    // 경로(BFS)를 따라 한 칸씩 걷는다
-    const prev = {}, seen = new Set([h.x + ',' + h.y]); let fr = [[h.x, h.y]];
-    while (fr.length && !seen.has(x + ',' + y)) {
-      const nf = [];
-      for (const [cx, cy] of fr) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = cx + dx, ny = cy + dy, k = nx + ',' + ny;
-        if (seen.has(k) || !this.canWalk(nx, ny)) continue;
-        seen.add(k); prev[k] = [cx, cy]; nf.push([nx, ny]);
-      }
-      fr = nf;
+  // ---------- 효과 ----------
+  async applyFx(fxs, src, target, mult) {
+    const sc = (v, min = 1) => Math.max(min, Math.floor(v * mult));
+    const heroTargets = to => to === 'self' ? [src] : to === 'ally' ? [target] : this.living();
+    const enTargets = to => to === 'all' ? [...this.enemies] : [target];
+    for (const f of fxs) {
+      if (!this.enemies.some(e => e.boss) && ['dmg', 'burn', 'freeze'].includes(f.t)) break;
+      if (f.t === 'dmg') {
+        const ts = enTargets(f.to).filter(e => this.enemies.includes(e)); if (!ts.length) continue;
+        if (src.melee) { const t0 = ts[0]; await this.lunge(src, t0.vx - src.vx, t0.vy - src.vy); }
+        else if (f.to === 'all') { await R.shoot(src.fx, [src.vx, src.vy], [COLS / 2 - .5, ENEMY_Y], 330); }
+        else await R.shoot(src.fx, [src.vx, src.vy], [ts[0].vx, ts[0].vy], 300);
+        const v = sc(f.v); await Promise.all(ts.map(e => { R.burst(src.fx, e.vx, e.vy, 5); return this.hurtEnemy(e, v); }));
+      } else if (f.t === 'burn') enTargets(f.to).forEach(e => { if (this.enemies.includes(e)) { e.burn += sc(f.v); R.float('🔥', e.vx, e.vy, '#ff9f43'); } });
+      else if (f.t === 'freeze') enTargets(f.to).forEach(e => { if (this.enemies.includes(e)) { e.frozen = Math.min(2, sc(f.v)); R.float('❄️ 얼음!', e.vx, e.vy, '#7fd4ff'); } });
+      else if (f.t === 'shield') heroTargets(f.to).forEach(h => { if (h.hp > 0) { const v = sc(f.v); h.shield += v; R.float('+' + v + '🛡️', h.vx, h.vy, '#7fd4ff'); } });
+      else if (f.t === 'heal') heroTargets(f.to).forEach(h => { if (h.hp > 0) { const v = sc(f.v); h.hp = Math.min(h.maxhp, h.hp + v); R.float('+' + v, h.vx, h.vy, '#4cd964'); R.burst('💚', h.vx, h.vy, 4); } });
+      else if (f.t === 'taunt') { src.taunt = 1; R.float('📢 도발!', src.vx, src.vy, '#ffd54a'); }
+      else if (f.t === 'draw') this.drawCards(src, mult >= 1 ? f.v : Math.floor(f.v * mult));
+      this.hooks.hud(); await R.wait(120);
     }
-    const route = []; let cur = [x, y];
-    while (cur[0] !== h.x || cur[1] !== h.y) { route.unshift(cur); cur = prev[cur[0] + ',' + cur[1]]; }
-    for (const [rx, ry] of route) await this.stepTo(h, rx, ry, 140);
-    h.moved = true; this.busy = false; this.refreshHl(); this.hooks.select(h);
-    if (!this.hl.target.length) this.msg('가까이에 목표가 없어요. 대기하거나 다른 용사를 골라요');
   },
-  async lunge(e, tx, ty) {
-    const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy) || 1;
-    await R.tween(e, { ox: dx / d * .45, oy: dy / d * .45 }, 90);
-    await R.tween(e, { ox: 0, oy: 0 }, 130);
+  async lunge(e, dx, dy) {
+    const d = Math.hypot(dx, dy) || 1, k = Math.min(.8, d * .7);
+    await R.tween(e, { ox: dx / d * k, oy: dy / d * k }, 120); R.shake(4, 100); await R.tween(e, { ox: 0, oy: 0 }, 150);
   },
-  async hurt(m, dmg) {
-    m.hp -= dmg; R.float('-' + dmg, m.vx, m.vy, '#ffd54a'); R.shake(4, 120);
-    m.flash = 1; R.tween(m, { flash: 0 }, 250);
-    if (m.hp <= 0) await this.die(m);
-  },
-  async die(m) {
-    this.monsters.splice(this.monsters.indexOf(m), 1); this.kills++;
-    R.burst('⭐', m.vx, m.vy, 7);
-    await R.tween(m, { alpha: 0, pop: 1.5 }, 320);
-  },
-  async doAct(h, x, y) {
-    this.busy = true; this.clearHl();
-    const J = this.theme.jobs[h.job], pw = h.power + h.weaponLv, fx = this.theme.fx;
-    if (h.kind === 'attack') {
-      const m = this.monAt(x, y);
-      if (h.range > 1) { await this.lunge(h, x, y); await R.shoot(J.fx, [h.vx, h.vy], [m.vx, m.vy], 260); }
-      else { await this.lunge(h, x, y); R.burst(J.fx, m.vx, m.vy, 5); }
-      await this.hurt(m, pw);
-    } else if (h.kind === 'aoe') {
-      await R.shoot(J.fx, [h.vx, h.vy], [x, y], 330);
-      R.burst(J.fx, x, y, 9); R.shake(7, 220);
-      const hit = this.monsters.filter(m => Math.abs(m.x - x) + Math.abs(m.y - y) <= 1);
-      await Promise.all(hit.map(m => this.hurt(m, pw)));
-    } else if (h.kind === 'trap') {
-      await R.shoot(J.fx, [h.vx, h.vy], [x, y], 220);
-      this.traps.push({ x, y, power: pw }); R.float('함정!', x, y, '#ffbe28');
-    } else if (h.kind === 'heal') {
-      const a = this.heroAt(x, y); await R.shoot(J.fx, [h.vx, h.vy], [a.vx, a.vy], 240);
-      a.hp = Math.min(a.maxhp, a.hp + pw); R.float('+' + pw, a.vx, a.vy, '#4cd964'); R.burst(fx.heal, a.vx, a.vy, 6);
+  async hurtEnemy(e, dmg, pierce) {
+    if (!pierce) { const ab = Math.min(e.shield, dmg); e.shield -= ab; dmg -= ab; }
+    if (dmg > 0) { e.hp -= dmg; R.float('-' + dmg, e.vx, e.vy, '#ffd54a'); } else R.float('막힘!', e.vx, e.vy, '#7fd4ff');
+    R.shake(4, 120); e.flash = 1; R.tween(e, { flash: 0 }, 250);
+    if (e.hp <= 0) {
+      if (e.revive && !e.revived) { e.revived = true; e.hp = e.revive; R.float('되살아났다!', e.vx, e.vy, '#c58cff'); R.burst('💜', e.vx, e.vy, 8); await R.wait(400); }
+      else await this.die(e);
     }
-    h.done = true; this.deselect(); this.busy = false; this.hooks.hud();
-    await this.afterAction();
   },
-  async afterAction() {
-    if (this.stageCleared()) return this.finishStage();
-    if (this.living().every(h => h.done)) return this.endTurn();
+  async die(e) {
+    if (!this.enemies.includes(e)) return;
+    this.enemies.splice(this.enemies.indexOf(e), 1); this.kills++; R.burst('⭐', e.vx, e.vy, 7);
+    await R.tween(e, { alpha: 0, pop: 1.5 }, 320);
+    if (e.boss) await Promise.all([...this.enemies].map(m => this.die(m)));   // 대장이 쓰러지면 졸개도 사라진다
   },
-  wait() { if (this.selected && !this.busy) { this.selected.done = true; this.deselect(); this.afterAction(); } },
+  async hurtHero(h, dmg) {
+    const ab = Math.min(h.shield, dmg); h.shield -= ab; dmg -= ab;
+    if (dmg > 0) { h.hp = Math.max(0, h.hp - dmg); R.float('-' + dmg, h.vx, h.vy, '#ff5a5f'); R.shake(9, 260); h.flash = 1; R.tween(h, { flash: 0 }, 300); R.burst(this.theme.fx.hit, h.vx, h.vy, 6); }
+    else R.float('막았다!', h.vx, h.vy, '#7fd4ff');
+    this.hooks.hud(); await R.wait(300);
+  },
 
   // ---------- 괴물 턴 ----------
   async endTurn() {
-    if (this.phase !== 'player' || this.busy) return;
-    this.phase = 'monster'; this.busy = true; this.deselect(); this.hooks.hud();
-    this.msg('괴물들이 다가와요!'); await R.wait(350);
-    const order = [...this.monsters].sort((a, b) => b.pi - a.pi);
-    for (const m of order) {
-      if (!this.monsters.includes(m)) continue;
-      if (await this.monsterAct(m)) return;     // 게임 종료
+    if (this.phase !== 'player') return;
+    this.phase = 'enemy'; this.selected = null; this.hooks.hud(); this.msg('괴물들의 차례!'); await R.wait(400);
+    for (const e of [...this.enemies]) if (e.burn > 0) { const b = e.burn; e.burn--; await this.hurtEnemy(e, b, true); }
+    if (!this.enemies.some(e => e.boss)) return this.finishStage();
+    for (const e of [...this.enemies]) {
+      if (!this.enemies.includes(e)) continue;
+      e.shield = 0;
+      if (e.frozen > 0) { e.frozen--; R.float('❄️ 못 움직여!', e.vx, e.vy, '#7fd4ff'); await R.wait(500); this.hooks.hud(); continue; }
+      const it = e.pat[e.idx % e.pat.length]; e.idx++; await this.enemyAct(e, it);
+      if (!this.living().length) return this.gameOver(false);
     }
-    if (this.stageCleared()) { this.busy = false; return this.finishStage(); }
-    this.turn++; this.spawnNow();
-    this.heroes.forEach(h => { h.done = h.moved = false; });
-    this.phase = 'player'; this.busy = false; this.hooks.hud(); this.msg('용사들의 차례! 용사를 터치하세요');
+    this.heroes.forEach(h => h.taunt = 0); this.turn++; this.startPlayerTurn();
   },
-  adjacentHero(m) { return this.living().find(h => this.dist(h, m) === 1); },
-  async monsterAct(m) {
-    let h = this.adjacentHero(m);
-    if (!h) {
-      const P = this.cfg.path;
-      for (let s = 0; s < m.speed; s++) {
-        const nx = P[m.pi + 1]; if (!nx || this.monAt(nx[0], nx[1])) break;
-        m.pi++; await this.stepTo(m, nx[0], nx[1], 150);
-        if (m.pi === P.length - 1) {                       // 성문 도착!
-          this.castle--; R.shake(10, 350); R.float('💔', m.vx, m.vy, '#ff5a5f');
-          this.monsters.splice(this.monsters.indexOf(m), 1); await R.tween(m, { alpha: 0 }, 250);
-          this.hooks.hud();
-          if (this.castle <= 0) { this.gameOver(false); return true; }
-          return false;
-        }
-        const t = this.traps.find(t => t.x === m.x && t.y === m.y);
-        if (t) {
-          this.traps.splice(this.traps.indexOf(t), 1); R.burst(this.theme.fx.hit, m.vx, m.vy, 7);
-          await this.hurt(m, t.power); if (!this.monsters.includes(m)) return false;
-        }
-        if (this.adjacentHero(m)) break;
-      }
-      h = this.adjacentHero(m);
-    }
-    if (h) return this.monsterAttack(m, h);
-    return false;
+  async enemyAct(e, it) {
+    const b = e.bonus || 0;
+    if (it.t === 'attack') {
+      const tg = this.living().find(h => h.taunt) || this.living()[Math.floor(Math.random() * this.living().length)];
+      await this.lunge(e, tg.vx - e.vx, tg.vy - e.vy); await this.defend(e, tg, it.v + b);
+    } else if (it.t === 'aoe') {
+      R.burst('🔥', COLS / 2 - .5, HERO_Y, 10); R.shake(8, 300);
+      for (const h of [...this.living()]) await this.defend(e, h, it.v + b);
+    } else if (it.t === 'shield') { e.shield = it.v; R.float('🛡️ ' + it.v, e.vx, e.vy, '#7fd4ff'); await R.wait(500); }
+    else if (it.t === 'summon') {
+      if (this.enemies.length < this.cfg.maxEnemies) { const m = this.addEnemy(it.id, false, 1); this.layout(false); R.float('➕ 부하 등장!', e.vx, e.vy, '#ffd54a'); await R.wait(600); }
+    } else if (it.t === 'curse') { this.living().forEach(h => { h.curse = 1; R.float('💀 저주', h.vx, h.vy, '#c58cff'); }); this.msg('저주! 다음 턴 포인트가 1 줄어요'); await R.wait(600); }
+    else if (it.t === 'rage') { this.enemies.forEach(m => m.bonus = (m.bonus || 0) + it.v); R.float('😡 분노! 공격력 +' + it.v, e.vx, e.vy, '#ff9f43'); await R.wait(600); }
+    this.hooks.hud();
   },
-  async monsterAttack(m, h) {
-    this.msg(`${m.name}이(가) ${h.name}을(를) 공격! 막아내자!`);
-    await this.lunge(m, h.x, h.y);
-    const ok = await this.hooks.quiz(h, m);
-    if (ok) {
-      R.float('방어!', h.vx, h.vy, '#7fd4ff'); R.burst(this.theme.fx.block, h.vx, h.vy, 6);
-      await R.wait(200); await this.lunge(h, m.x, m.y); await this.hurt(m, 1);       // 반격
-    } else {
-      const dmg = Math.max(1, (h.level === 'kid6' ? 1 : m.atk) - h.armorLv);
-      h.hp = Math.max(0, h.hp - dmg); R.float('-' + dmg, h.vx, h.vy, '#ff5a5f'); R.shake(9, 260);
-      h.flash = 1; R.tween(h, { flash: 0 }, 300); R.burst(this.theme.fx.hit, h.vx, h.vy, 6);
-      await R.wait(350); this.hooks.hud();
-      if (!this.living().length) { this.gameOver(false); return true; }
-    }
-    return false;
+  async defend(e, h, v) {
+    if (h.hp <= 0) return;
+    const ok = await this.hooks.quiz({ kind: 'defend', hero: h, enemy: e, dmg: v });
+    await this.hurtHero(h, Math.ceil(v * (ok ? 1 / 3 : 2 / 3)));   // 정답이면 2/3 를 막고, 오답이면 1/3 만 막는다(방어 반감)
   },
 
   // ---------- 스테이지 / 종료 ----------
   async finishStage() {
-    this.phase = 'clear'; this.deselect();
-    this.msg('🎉 스테이지 클리어!'); await R.wait(900);
+    this.phase = 'clear'; this.selected = null; this.hooks.hud(); this.msg('🎉 스테이지 클리어!'); await R.wait(1000);
     if (this.stage >= this.cfg.stages.length - 1) return this.gameOver(true);
     this.hooks.stageClear();
   },
-  gameOver(win) { this.phase = 'over'; this.busy = false; this.hooks.over(win); },
-  upgrade(h, type) {
-    if (type === 'weapon') h.weaponLv++; else if (type === 'armor') h.armorLv++; else { h.maxhp += 2; h.hp = h.maxhp; }
-  }
+  rewardChoices(h) { return this.shuffle(this.cards.jobs[h.job].pool).slice(0, 3); },
+  gameOver(win) { this.phase = 'over'; this.hooks.over(win); }
 };

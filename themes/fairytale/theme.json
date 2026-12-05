@@ -31,13 +31,6 @@
    "armor": "날개",
    "fx": "🏹"
   },
-  "trapper": {
-   "name": "꾀돌이 여우",
-   "sprite": "🦊",
-   "weapon": "꿀 덫",
-   "armor": "방울",
-   "fx": "🍯"
-  },
   "mage": {
    "name": "마녀 마법사",
    "sprite": "🧙‍♀️",
@@ -53,28 +46,6 @@
    "fx": "💖"
   }
  },
- "monsters": [
-  {
-   "name": "개구리 병정",
-   "sprite": "🐸"
-  },
-  {
-   "name": "멧돼지",
-   "sprite": "🐗"
-  },
-  {
-   "name": "거미",
-   "sprite": "🕷️"
-  },
-  {
-   "name": "박쥐",
-   "sprite": "🦇"
-  },
-  {
-   "name": "심술 용",
-   "sprite": "🐲"
-  }
- ],
  "fx": {
   "trap": "🍯",
   "hit": "💢",
@@ -84,5 +55,50 @@
  "messages": {
   "win": "🎉 심술 용을 물리쳤어요! 동화나라에 평화가!",
   "lose": "😢 동화나라가 위험해요... 다시 해볼까요?"
+ },
+ "stages": [
+  "늑대 숲",
+  "유령의 집",
+  "거인 언덕",
+  "마녀의 오두막",
+  "용의 성"
+ ],
+ "enemies": {
+  "wolf_boss": {
+   "name": "큰 나쁜 늑대",
+   "sprite": "🐺"
+  },
+  "wolf": {
+   "name": "아기 늑대",
+   "sprite": "🐕"
+  },
+  "skel_king": {
+   "name": "유령 왕",
+   "sprite": "👻"
+  },
+  "skel": {
+   "name": "꼬마 유령",
+   "sprite": "🫥"
+  },
+  "rock_giant": {
+   "name": "심술 거인",
+   "sprite": "🧌"
+  },
+  "rock": {
+   "name": "돌멩이 요정",
+   "sprite": "🪨"
+  },
+  "witch": {
+   "name": "마녀",
+   "sprite": "🧙‍♀️"
+  },
+  "bat": {
+   "name": "박쥐",
+   "sprite": "🦇"
+  },
+  "dragon": {
+   "name": "심술 용",
+   "sprite": "🐲"
+  }
  }
 }
