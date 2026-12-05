@@ -74,6 +74,7 @@ async function start() {
   const party = on.map(s => ({ job: s.job, level: s.level, name: `${LEVELS[s.level]} ${S.theme.jobs[s.job].name}` }));
   S.quiz = { cards: [], used: new Set() };
   for (const l of ['kid6', 'kid10']) { const deck = await Quiz.load(l); S.quiz.cards.push(...deck.cards); }
+  try { S.quiz.cards.push(...Quiz.expandWords(await (await fetch('data/words_e.json')).json())); } catch (e) { console.warn('단어장을 못 읽었어요', e); }
   show('game');
   Game.cfg = S.cfg; Game.cards = S.cards; Game.theme = S.theme;
   Game.hooks = { msg: t => $('msg').textContent = t, hud, quiz: askQuiz, stageClear, over };
