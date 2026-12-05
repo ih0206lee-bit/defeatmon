@@ -73,11 +73,11 @@ const Game = {
   },
   needFor(fx) { return fx.some(f => f.to === 'enemy') ? 'enemy' : fx.some(f => f.to === 'ally') ? 'ally' : null; },
   availableCombos(h) {
-    if (!h || h.hp <= 0 || h.energy < 1) return [];
+    if (!h || h.hp <= 0 || h.energy < this.cards.comboCost) return [];
     const out = [];
     for (const c of this.cards.combos) {
       if (!c.jobs.includes(h.job)) continue;
-      const other = c.jobs.find(j => j !== h.job), p = this.living().find(x => x !== h && x.job === other && x.energy >= 1);
+      const other = c.jobs.find(j => j !== h.job), p = this.living().find(x => x !== h && x.job === other && x.energy >= this.cards.comboCost);
       if (p) out.push({ combo: c, partner: p });
     }
     return out;
@@ -111,7 +111,7 @@ const Game = {
       const ok = await this.hooks.quiz({ kind: 'card', hero: h, card: p.c });
       mult = ok ? 1 : .5;
     } else {
-      h.energy--; p.partner.energy--; this.hooks.hud();
+      h.energy -= this.cards.comboCost; p.partner.energy -= this.cards.comboCost; this.hooks.hud();
       const a = await this.hooks.quiz({ kind: 'combo', hero: h, partner: p.partner, card: p.c });
       const b = await this.hooks.quiz({ kind: 'combo', hero: p.partner, partner: h, card: p.c });
       mult = a && b ? 2 : (a || b) ? 1 : .5;

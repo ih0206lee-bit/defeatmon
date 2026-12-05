@@ -657,8 +657,9 @@
    ]
   }
  ],
- "energyStart": 2,
+ "energyStart": 1,
  "energyEvery": 2,
- "energyMax": 4,
- "energyBank": 6
+ "energyMax": 5,
+ "energyBank": 8,
+ "comboCost": 2
 }

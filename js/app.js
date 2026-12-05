@@ -92,7 +92,7 @@ function renderHand() {
   const g = Game, h = g.selected, el = $('hand');
   if (!h || (g.phase !== 'player' && g.phase !== 'target')) { el.innerHTML = g.phase === 'enemy' ? '<div class="msg">…</div>' : ''; return; }
   const combos = g.availableCombos(h);
-  el.innerHTML = combos.map(({ combo, partner }, k) => `<button class="hcard combo" data-k="${k}">${cardHtml(combo, { cost: '1+1', art: '🔗' + Theme.html(partner.sprite) })}</button>`).join('')
+  el.innerHTML = combos.map(({ combo, partner }, k) => `<button class="hcard combo" data-k="${k}">${cardHtml(combo, { cost: g.cards.comboCost + '+' + g.cards.comboCost, art: '🔗' + Theme.html(partner.sprite) })}</button>`).join('')
     + h.hand.map((id, i) => { const c = g.card(id);
       return `<button class="hcard ${h.energy < c.cost ? 'dis' : ''} ${g.pending && g.pending.i === i ? 'sel' : ''}" data-i="${i}">${cardHtml(c)}</button>`; }).join('');
   if (!el.innerHTML) el.innerHTML = '<div class="msg">이번 턴 카드가 없어요. 턴 끝을 눌러요</div>';

@@ -2,11 +2,11 @@
  "maxEnemies": 4,
  "enemies": {
   "wolf_boss": {
-   "hp": 32,
+   "hp": 51,
    "pattern": [
     {
      "t": "attack",
-     "v": 5
+     "v": 7
     },
     {
      "t": "rage",
@@ -14,7 +14,7 @@
     },
     {
      "t": "attack",
-     "v": 6
+     "v": 8
     },
     {
      "t": "summon",
@@ -23,32 +23,32 @@
    ]
   },
   "wolf": {
-   "hp": 8,
+   "hp": 13,
    "pattern": [
     {
      "t": "attack",
-     "v": 3
+     "v": 4
     },
     {
      "t": "attack",
-     "v": 4
+     "v": 6
     }
    ]
   },
   "skel_king": {
-   "hp": 38,
+   "hp": 61,
    "revive": 14,
    "pattern": [
     {
      "t": "attack",
-     "v": 6
+     "v": 8
     },
     {
      "t": "curse"
     },
     {
      "t": "attack",
-     "v": 7
+     "v": 10
     },
     {
      "t": "summon",
@@ -57,11 +57,11 @@
    ]
   },
   "skel": {
-   "hp": 10,
+   "hp": 16,
    "pattern": [
     {
      "t": "attack",
-     "v": 4
+     "v": 6
     },
     {
      "t": "shield",
@@ -70,7 +70,7 @@
    ]
   },
   "rock_giant": {
-   "hp": 50,
+   "hp": 80,
    "pattern": [
     {
      "t": "shield",
@@ -78,16 +78,16 @@
     },
     {
      "t": "attack",
-     "v": 11
+     "v": 15
     },
     {
      "t": "attack",
-     "v": 6
+     "v": 8
     }
    ]
   },
   "rock": {
-   "hp": 12,
+   "hp": 19,
    "pattern": [
     {
      "t": "shield",
@@ -95,23 +95,23 @@
     },
     {
      "t": "attack",
-     "v": 5
+     "v": 7
     }
    ]
   },
   "witch": {
-   "hp": 42,
+   "hp": 67,
    "pattern": [
     {
      "t": "curse"
     },
     {
      "t": "aoe",
-     "v": 4
+     "v": 6
     },
     {
      "t": "attack",
-     "v": 8
+     "v": 11
     },
     {
      "t": "summon",
@@ -120,28 +120,28 @@
    ]
   },
   "bat": {
-   "hp": 7,
+   "hp": 11,
    "pattern": [
     {
      "t": "attack",
-     "v": 3
+     "v": 4
     },
     {
      "t": "attack",
-     "v": 4
+     "v": 6
     }
    ]
   },
   "dragon": {
-   "hp": 60,
+   "hp": 96,
    "pattern": [
     {
      "t": "attack",
-     "v": 8
+     "v": 11
     },
     {
      "t": "aoe",
-     "v": 5
+     "v": 7
     },
     {
      "t": "shield",
@@ -149,7 +149,7 @@
     },
     {
      "t": "attack",
-     "v": 11
+     "v": 15
     }
    ]
   }
