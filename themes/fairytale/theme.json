@@ -1,14 +1,88 @@
 {
-  "title": "🏯 동화나라 지킴이",
-  "background": "",
-  "heroes": ["👸", "🤴", "🧚"],
-  "monsters": ["🐸", "🦇", "🕷️", "🐲", "🧙‍♀️"],
-  "icons": {"heart": "💖", "mon_hp": "💜", "stage_clear": "🌈"},
-  "effects": {"block": "✨", "hit": "💢"},
-  "messages": {
-    "right": ["마법 방패 성공!", "반짝반짝 승리!", "동화나라를 지켰어요!"],
-    "wrong": ["엉엉, 아쉬워요!", "괜찮아요, 한 번 더!"],
-    "win": "🎉 마녀 여왕을 물리쳤어요! 동화나라에 평화가!",
-    "lose": "😢 힘이 다 떨어졌어요... 다시 해볼까요?"
+ "title": "🏯 동화나라 지킴이",
+ "background": "",
+ "map": {
+  "grass": "#8fd16f",
+  "grass2": "#9bdc7a",
+  "path": "#ffd9a0",
+  "pathEdge": "#e8b36a",
+  "castle": "🏯",
+  "spawn": "🌈",
+  "deco": [
+   "🌷",
+   "🌸",
+   "🍭",
+   "🦋",
+   "🍄"
+  ]
+ },
+ "jobs": {
+  "warrior": {
+   "name": "왕자님",
+   "sprite": "🤴",
+   "weapon": "보검",
+   "armor": "왕관",
+   "fx": "💥"
+  },
+  "archer": {
+   "name": "요정 궁수",
+   "sprite": "🧝‍♀️",
+   "weapon": "꽃 활",
+   "armor": "날개",
+   "fx": "🏹"
+  },
+  "trapper": {
+   "name": "꾀돌이 여우",
+   "sprite": "🦊",
+   "weapon": "꿀 덫",
+   "armor": "방울",
+   "fx": "🍯"
+  },
+  "mage": {
+   "name": "마녀 마법사",
+   "sprite": "🧙‍♀️",
+   "weapon": "마법 빗자루",
+   "armor": "망토",
+   "fx": "✨"
+  },
+  "healer": {
+   "name": "공주님",
+   "sprite": "👸",
+   "weapon": "마법 지팡이",
+   "armor": "드레스",
+   "fx": "💖"
   }
+ },
+ "monsters": [
+  {
+   "name": "개구리 병정",
+   "sprite": "🐸"
+  },
+  {
+   "name": "멧돼지",
+   "sprite": "🐗"
+  },
+  {
+   "name": "거미",
+   "sprite": "🕷️"
+  },
+  {
+   "name": "박쥐",
+   "sprite": "🦇"
+  },
+  {
+   "name": "심술 용",
+   "sprite": "🐲"
+  }
+ ],
+ "fx": {
+  "trap": "🍯",
+  "hit": "💢",
+  "block": "✨",
+  "heal": "💖"
+ },
+ "messages": {
+  "win": "🎉 심술 용을 물리쳤어요! 동화나라에 평화가!",
+  "lose": "😢 동화나라가 위험해요... 다시 해볼까요?"
+ }
 }

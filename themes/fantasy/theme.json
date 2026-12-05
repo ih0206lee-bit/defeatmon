@@ -1,14 +1,88 @@
 {
-  "title": "🏰 용사 마을 지키기",
-  "background": "",
-  "heroes": ["🧙‍♂️", "⚔️", "🏹"],
-  "monsters": ["🧌", "🐺", "👹", "🐉", "👿"],
-  "icons": {"heart": "❤️", "mon_hp": "🖤", "stage_clear": "🏆"},
-  "effects": {"block": "⚔️", "hit": "💥"},
-  "messages": {
-    "right": ["방어 성공!", "멋진 일격!", "마을을 지켰다!"],
-    "wrong": ["아야! 다음엔 막을 수 있어!", "괜찮아, 힘내자!"],
-    "win": "🎉 대마왕을 물리쳤다! 마을이 평화로워졌어요!",
-    "lose": "😢 용사가 쓰러졌어요... 다시 도전해볼까요?"
+ "title": "🏰 용사 마을 지키기",
+ "background": "",
+ "map": {
+  "grass": "#5f8f3e",
+  "grass2": "#6a9a47",
+  "path": "#cdaa72",
+  "pathEdge": "#a98652",
+  "castle": "🏰",
+  "spawn": "🕳️",
+  "deco": [
+   "🌲",
+   "🌳",
+   "🪨",
+   "🌼",
+   "🍄"
+  ]
+ },
+ "jobs": {
+  "warrior": {
+   "name": "기사",
+   "sprite": "🤺",
+   "weapon": "검",
+   "armor": "갑옷",
+   "fx": "💥"
+  },
+  "archer": {
+   "name": "궁수",
+   "sprite": "🧝",
+   "weapon": "활",
+   "armor": "망토",
+   "fx": "🏹"
+  },
+  "trapper": {
+   "name": "덫 사냥꾼",
+   "sprite": "🥷",
+   "weapon": "덫",
+   "armor": "장화",
+   "fx": "🔩"
+  },
+  "mage": {
+   "name": "마법사",
+   "sprite": "🧙",
+   "weapon": "지팡이",
+   "armor": "로브",
+   "fx": "🔥"
+  },
+  "healer": {
+   "name": "치유사",
+   "sprite": "🧚",
+   "weapon": "치유봉",
+   "armor": "팔찌",
+   "fx": "💚"
   }
+ },
+ "monsters": [
+  {
+   "name": "좀비",
+   "sprite": "🧟"
+  },
+  {
+   "name": "늑대",
+   "sprite": "🐺"
+  },
+  {
+   "name": "트롤",
+   "sprite": "🧌"
+  },
+  {
+   "name": "박쥐",
+   "sprite": "🦇"
+  },
+  {
+   "name": "대마왕 용",
+   "sprite": "🐉"
+  }
+ ],
+ "fx": {
+  "trap": "🪤",
+  "hit": "💥",
+  "block": "🛡️",
+  "heal": "💚"
+ },
+ "messages": {
+  "win": "🎉 대마왕을 물리쳤다! 마을이 평화로워졌어요!",
+  "lose": "😢 마을이 무너졌어요... 다시 도전해볼까요?"
+ }
 }

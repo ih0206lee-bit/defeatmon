@@ -2,55 +2,63 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1a1a2e">
-<title>용사 마을 지키기 - 퀴즈 카드</title>
+<title>용사 마을 지키기</title>
 <link rel="stylesheet" href="css/base.css">
 <link id="theme-css" rel="stylesheet" href="">
 </head>
 <body>
 <div id="bg" class="bg"></div>
 <main class="app">
-  <header class="top">
-    <h1 id="title">용사 마을 지키기</h1>
-    <select id="theme-select" aria-label="테마"></select>
-  </header>
 
-  <section id="setup" class="panel">
-    <h2>누가 도전할까요?</h2>
-    <div class="row" id="level-row"></div>
-    <h2>어떤 문제?</h2>
-    <div class="row wrap" id="cat-row"></div>
-    <button id="start" class="big">⚔️ 시작!</button>
+  <section id="setup" class="screen">
+    <header class="top"><h1 id="title">용사 마을 지키기</h1><select id="theme-select" aria-label="테마"></select></header>
+    <div class="panel">
+      <h2>모험을 떠날 용사들</h2>
+      <div id="party"></div>
+      <button id="start" class="big">⚔️ 모험 시작!</button>
+    </div>
   </section>
 
-  <section id="play" class="panel hidden">
-    <div class="stage">
-      <div class="side hero"><span id="hero" class="sprite"></span><div class="hp" id="hero-hp"></div></div>
-      <div class="side mon"><span id="monster" class="sprite"></span><div class="hp" id="mon-hp"></div></div>
-      <span id="fx" class="fx"></span>
+  <section id="game" class="screen hidden">
+    <div class="hud">
+      <span id="hud-stage"></span><span id="hud-castle"></span><span id="hud-turn"></span>
+      <button id="btn-menu" class="mini">☰</button>
     </div>
-    <div class="card">
-      <div id="art" class="art"></div>
-      <div id="q" class="q"></div>
-      <div id="choices" class="choices"></div>
-      <div class="tools">
-        <button id="hint" class="small">💡 힌트</button>
-        <button id="skip" class="small">⏭️ 넘기기</button>
-        <button id="quit" class="small">🏠 처음</button>
+    <div class="board-wrap"><canvas id="board"></canvas></div>
+    <div id="msg" class="msg"></div>
+    <div class="dock">
+      <div id="sel-info" class="sel-info">용사를 터치하세요</div>
+      <div class="btns">
+        <button id="btn-wait" class="small">💤 대기</button>
+        <button id="btn-end" class="small go">▶ 턴 끝</button>
       </div>
     </div>
-    <div id="msg" class="msg"></div>
   </section>
 
-  <section id="end" class="panel hidden">
-    <h2 id="end-title"></h2>
-    <p id="end-text"></p>
-    <button id="again" class="big">🔁 다시 하기</button>
+  <section id="upgrade" class="screen hidden">
+    <div class="panel">
+      <h2 id="up-title">스테이지 클리어! 장비를 강화해요</h2>
+      <div id="up-list"></div>
+      <button id="up-next" class="big" disabled>다음 스테이지 ▶</button>
+    </div>
+  </section>
+
+  <section id="end" class="screen hidden">
+    <div class="panel center">
+      <h2 id="end-title"></h2><p id="end-text"></p>
+      <button id="again" class="big">🔁 처음으로</button>
+    </div>
   </section>
 </main>
+
+<div id="modal" class="modal hidden"><div id="modal-card" class="card"></div></div>
+
 <script src="js/theme.js"></script>
 <script src="js/quiz.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

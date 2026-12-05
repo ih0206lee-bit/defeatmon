@@ -1,101 +1,138 @@
+// 화면 흐름(설정 / 게임 HUD / 퀴즈 팝업 / 업그레이드 / 종료). 규칙은 game.js, 그림은 render.js.
 const $ = id => document.getElementById(id);
-const S = { level:'kid6', cats:[], deck:null, pile:[], round:null, stage:0, hero:3, mon:3, killed:0, theme:null, locked:false };
-const STAGE_HITS = 3;   // 괴물 한 마리당 필요한 정답 수 (데모용)
-const TOTAL_STAGES = 5;
+const LEVELS = { kid6: '6살', kid10: '10살', adult: '부모' };
+const S = { cfg: null, theme: null,
+  slots: [{ on: true, level: 'kid6', job: 'warrior' }, { on: true, level: 'kid10', job: 'archer' },
+          { on: true, level: 'adult', job: 'mage' }, { on: false, level: 'kid10', job: 'trapper' }],
+  quiz: {} };
+const HELP = { attack: '파란 칸으로 이동 → 빨간 칸의 괴물을 터치해 공격!', aoe: '빨간 칸(길)을 터치하면 주문이 터져요!',
+               trap: '노란 길 칸을 터치해 함정을 설치!', heal: '초록 칸의 친구를 터치해 치료!' };
 
-async function boot(){
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id)); }
+
+async function boot() {
+  S.cfg = await (await fetch('data/game.json')).json();
   const list = await Theme.init();
-  $('theme-select').innerHTML = list.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
-  const saved = localStorage.getItem('theme') || list[0].id;
-  $('theme-select').value = list.some(t=>t.id===saved) ? saved : list[0].id;
-  $('theme-select').onchange = async e => { localStorage.setItem('theme', e.target.value); S.theme = await Theme.load(e.target.value); refreshSprites(); };
+  $('theme-select').innerHTML = list.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  const saved = localStorage.getItem('theme');
+  $('theme-select').value = list.some(t => t.id === saved) ? saved : list[0].id;
+  $('theme-select').onchange = async e => { readSlots(); localStorage.setItem('theme', e.target.value); S.theme = await Theme.load(e.target.value); buildSetup(); };
   S.theme = await Theme.load($('theme-select').value);
-  await buildSetup();
-  $('start').onclick = start; $('again').onclick = () => show('setup'); $('quit').onclick = () => show('setup');
-  $('skip').onclick = () => { if(!S.locked) nextRound(); };
-  $('hint').onclick = useHint;
+  buildSetup();
+  $('start').onclick = start;
+  $('again').onclick = () => show('setup');
+  $('btn-menu').onclick = () => { if (confirm('처음 화면으로 돌아갈까요?')) { Game.phase = 'over'; show('setup'); } };
+  $('btn-wait').onclick = () => Game.wait();
+  $('btn-end').onclick = () => Game.endTurn();
+  $('board').addEventListener('pointerdown', e => { const c = R.pick(e.clientX, e.clientY); if (c) Game.tap(c[0], c[1]); });
+  $('up-next').onclick = () => { show('game'); R.resize(); Game.startStage(Game.stage + 1); };
 }
 
-function show(id){ ['setup','play','end'].forEach(s => $(s).classList.toggle('hidden', s!==id)); }
-
-async function buildSetup(){
-  const levels = [['kid6','🌱 6살'],['kid10','🔥 10살']];
-  $('level-row').innerHTML = levels.map(([id,l])=>`<button class="chip ${id===S.level?'on':''}" data-l="${id}">${l}</button>`).join('');
-  $('level-row').onclick = async e => { const b=e.target.closest('[data-l]'); if(!b) return; S.level=b.dataset.l; await buildSetup(); };
-  S.deck = await Quiz.load(S.level);
-  const cats = Object.entries(S.deck.categories);
-  S.cats = S.cats.filter(c => S.deck.categories[c]);
-  if (!S.cats.length) S.cats = cats.map(([k])=>k);
-  $('cat-row').innerHTML = cats.map(([k,l])=>`<button class="chip ${S.cats.includes(k)?'on':''}" data-c="${k}">${l}</button>`).join('');
-  $('cat-row').onclick = e => { const b=e.target.closest('[data-c]'); if(!b) return;
-    const k=b.dataset.c; S.cats = S.cats.includes(k) ? S.cats.filter(x=>x!==k) : [...S.cats,k];
-    if(!S.cats.length) S.cats=[k]; b.classList.toggle('on', S.cats.includes(k)); [...$('cat-row').children].forEach(x=>x.classList.toggle('on',S.cats.includes(x.dataset.c))); };
+// ---------- 설정 ----------
+function readSlots() {
+  document.querySelectorAll('.slot').forEach((el, i) => {
+    S.slots[i] = { on: el.querySelector('.on').checked, level: el.querySelector('.lv').value, job: el.querySelector('.job').value };
+  });
+}
+function buildSetup() {
+  const jobs = Object.entries(S.theme.jobs);
+  $('party').innerHTML = S.slots.map((s, i) => `
+    <div class="slot">
+      <label class="chk"><input type="checkbox" class="on" ${s.on ? 'checked' : ''}> 영웅 ${i + 1}</label>
+      <select class="lv">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}" ${k === s.level ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <select class="job">${jobs.map(([k, j]) => `<option value="${k}" ${k === s.job ? 'selected' : ''}>${j.sprite.startsWith('img:') ? '' : j.sprite} ${j.name}</option>`).join('')}</select>
+    </div>`).join('');
 }
 
-function start(){
-  Object.assign(S, { pile: Quiz.makePile(S.deck, S.cats), stage:0, hero:3, mon:STAGE_HITS, killed:0, locked:false });
-  document.body.classList.toggle('k6', S.level==='kid6');
-  $('fx').classList.remove('show'); $('fx').textContent='';
-  show('play'); refreshSprites(); nextRound();
-}
-
-function refreshSprites(){
-  const t = S.theme;
-  Theme.paint($('hero'), Theme.pick(t.heroes, 0));
-  Theme.paint($('monster'), Theme.pick(t.monsters, S.stage));
-  $('hero-hp').textContent = (t.icons.heart).repeat(Math.max(S.hero,0));
-  $('mon-hp').textContent = (t.icons.mon_hp).repeat(Math.max(S.mon,0));
-}
-
-function nextRound(){
-  S.round = Quiz.next(S); S.locked = false;
-  $('msg').textContent = ''; $('hint').disabled = false;
-  const c = S.round.card;
-  $('art').textContent = c.art || ''; $('q').textContent = c.q;
-  $('choices').innerHTML = S.round.choices.map(ch=>`<button class="choice" data-v="${ch.replace(/"/g,'&quot;')}">${ch}</button>`).join('');
-  $('choices').onclick = e => { const b=e.target.closest('.choice'); if(b && !S.locked) answer(b); };
-}
-
-function useHint(){
-  if (S.locked) return;
-  const w = Quiz.hint(S.round); if (w===null) return;
-  [...$('choices').children].find(b=>b.dataset.v===w).classList.add('gone');
-  $('hint').disabled = true;
-}
-
-function flash(sym, shakeEl){
-  const fx=$('fx'); fx.textContent=sym; fx.classList.remove('show'); void fx.offsetWidth; fx.classList.add('show');
-  if (shakeEl){ shakeEl.classList.remove('shake'); void shakeEl.offsetWidth; shakeEl.classList.add('shake'); }
-}
-
-function answer(btn){
-  S.locked = true;
-  const ok = Quiz.check(S.round, btn.dataset.v);
-  btn.classList.add(ok?'right':'wrong');
-  if (!ok) [...$('choices').children].find(b=>b.dataset.v===S.round.card.a).classList.add('right');
-  const t = S.theme;
-  if (ok){ S.mon--; $('msg').textContent = Theme.pick(t.messages.right, S.mon); flash(t.effects.block, $('monster')); }
-  else   { S.hero--; $('msg').textContent = Theme.pick(t.messages.wrong, S.hero); flash(t.effects.hit, $('hero')); }
-  refreshSprites();
-  setTimeout(afterAnswer, 1300);
-}
-
-function afterAnswer(){
-  if (S.hero <= 0) return finish(false);
-  if (S.mon <= 0){
-    S.killed++; S.stage++;
-    if (S.stage >= TOTAL_STAGES) return finish(true);
-    S.mon = STAGE_HITS; S.hero = Math.min(S.hero+1, 3);
-    $('msg').textContent = `${S.theme.icons.stage_clear} 스테이지 ${S.stage} 클리어!`;
-    refreshSprites(); return setTimeout(nextRound, 900);
+async function start() {
+  readSlots();
+  const party = S.slots.filter(s => s.on).map(s => ({ job: s.job, level: s.level, name: `${LEVELS[s.level]} ${S.theme.jobs[s.job].name}` }));
+  if (!party.length) return alert('용사를 한 명 이상 골라 주세요');
+  for (const l of ['kid6', 'kid10']) {                    // 퀴즈 더미 준비
+    const deck = await Quiz.load(l);
+    S.quiz[l] = { deck, cats: Object.keys(deck.categories), pile: [] };
   }
-  nextRound();
+  show('game');
+  Game.cfg = S.cfg; Game.theme = S.theme; Game.hooks = { msg: t => $('msg').textContent = t, hud, select: showSel, quiz: askQuiz, stageClear, over };
+  R.init($('board'), S.theme, S.cfg, Game); R.resize();
+  Game.newGame(party);
 }
 
-function finish(win){
-  const t = S.theme;
-  $('end-title').textContent = win ? t.messages.win : t.messages.lose;
-  $('end-text').textContent = `물리친 괴물: ${S.killed}마리`;
+// ---------- HUD ----------
+function hud() {
+  const g = Game;
+  $('hud-stage').textContent = `🚩 ${g.stage + 1}/${g.cfg.stages.length}`;
+  $('hud-castle').textContent = '🏰 ' + '❤️'.repeat(Math.max(0, g.castle)) + '🖤'.repeat(Math.max(0, g.cfg.castleHp - g.castle));
+  $('hud-turn').textContent = `⏱️ ${g.turn}턴`;
+  $('btn-end').disabled = g.phase !== 'player';
+  showSel(g.selected);
+}
+function showSel(h) {
+  const el = $('sel-info');
+  if (!h) { el.innerHTML = Game.phase === 'player' ? '용사를 터치하세요 👆' : '…'; return; }
+  const j = S.theme.jobs[h.job];
+  el.innerHTML = `<b>${Theme.html(j.sprite)} ${h.name}</b> ❤️${h.hp}/${h.maxhp} · ${j.weapon}${h.weaponLv ? '+' + h.weaponLv : ''} 공격 ${h.power + h.weaponLv} · ${j.armor}${h.armorLv ? '+' + h.armorLv : ''}<br><small>${HELP[h.kind]}</small>`;
+}
+
+// ---------- 방어 퀴즈 ----------
+function askQuiz(hero, mon) {
+  const modal = $('modal'), card = $('modal-card');
+  const head = `<div class="who">${Theme.html(hero.sprite)} <b>${hero.name}</b> 방어!  ⚔️ ${Theme.html(mon.sprite)} ${mon.name}</div>`;
+  return new Promise(resolve => {
+    card.className = 'card' + (hero.level === 'kid6' ? ' k6' : '');
+    modal.classList.remove('hidden');
+    const done = ok => setTimeout(() => { modal.classList.add('hidden'); resolve(ok); }, 1100);
+    if (hero.level === 'adult') {                              // 부모: 주사위
+      card.innerHTML = `${head}<div class="q">주사위 4 이상이면 방어 성공!</div><div class="art" id="die">🎲</div><button id="roll" class="big">🎲 굴리기</button>`;
+      $('roll').onclick = () => {
+        $('roll').disabled = true; let n = 0;
+        const iv = setInterval(() => { $('die').textContent = '🎲 ' + (1 + Math.floor(Math.random() * 6)); if (++n > 9) { clearInterval(iv);
+          const v = 1 + Math.floor(Math.random() * 6); $('die').textContent = '🎲 ' + v; $('roll').textContent = v >= 4 ? '성공!' : '아쉬워요'; done(v >= 4); } }, 70);
+      };
+      return;
+    }
+    const round = Quiz.next(S.quiz[hero.level]);
+    const c = round.card;
+    card.innerHTML = `${head}<div class="art">${c.art || ''}</div><div class="q">${c.q}</div>
+      <div class="choices">${round.choices.map(ch => `<button class="choice" data-v="${ch.replace(/"/g, '&quot;')}">${ch}</button>`).join('')}</div>
+      ${hero.level === 'kid6' ? '<div class="tools"><button id="hint" class="small">💡 힌트</button></div>' : ''}`;
+    let locked = false;
+    const hint = $('hint');
+    if (hint) hint.onclick = () => { const w = Quiz.hint(round); if (w == null) return;
+      [...card.querySelectorAll('.choice')].find(b => b.dataset.v === w).classList.add('gone'); hint.disabled = true; };
+    card.querySelector('.choices').onclick = e => {
+      const b = e.target.closest('.choice'); if (!b || locked) return; locked = true;
+      const ok = Quiz.check(round, b.dataset.v); b.classList.add(ok ? 'right' : 'wrong');
+      if (!ok) [...card.querySelectorAll('.choice')].find(x => x.dataset.v === c.a).classList.add('right');
+      done(ok);
+    };
+  });
+}
+
+// ---------- 업그레이드 / 종료 ----------
+function stageClear() {
+  show('upgrade');
+  $('up-title').textContent = `🏆 스테이지 ${Game.stage + 1} 클리어! 장비를 강화해요`;
+  let left = Game.heroes.length; $('up-next').disabled = true;
+  $('up-list').innerHTML = '';
+  Game.heroes.forEach(h => {
+    const j = S.theme.jobs[h.job], div = document.createElement('div'); div.className = 'up';
+    div.innerHTML = `<div class="up-h">${Theme.html(j.sprite)} <b>${h.name}</b> <small>${j.weapon}+${h.weaponLv} · ${j.armor}+${h.armorLv} · ❤️${h.maxhp}</small></div>
+      <div class="up-b"><button data-t="weapon">${j.weapon} 강화<br><small>공격 +1</small></button>
+      <button data-t="armor">${j.armor} 강화<br><small>피해 -1</small></button>
+      <button data-t="hp">체력 업<br><small>❤️ +2</small></button></div>`;
+    div.querySelector('.up-b').onclick = e => {
+      const b = e.target.closest('button'); if (!b || div.dataset.done) return;
+      div.dataset.done = 1; Game.upgrade(h, b.dataset.t); b.classList.add('on');
+      div.querySelectorAll('button').forEach(x => x.disabled = true);
+      if (--left === 0) $('up-next').disabled = false;
+    };
+    $('up-list').appendChild(div);
+  });
+}
+function over(win) {
   show('end');
+  $('end-title').textContent = win ? S.theme.messages.win : S.theme.messages.lose;
+  $('end-text').textContent = `물리친 괴물: ${Game.kills}마리`;
 }
 boot();
