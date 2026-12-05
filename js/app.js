@@ -28,14 +28,18 @@ async function boot() {
   S.cards = await (await fetch('data/cards.json')).json();
   const list = await Theme.init();
   $('theme-select').innerHTML = list.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
-  const saved = localStorage.getItem('theme');
+  let saved = null; try { saved = localStorage.getItem('theme'); } catch (e) {}
   $('theme-select').value = list.some(t => t.id === saved) ? saved : list[0].id;
-  $('theme-select').onchange = async e => { readSlots(); localStorage.setItem('theme', e.target.value); S.theme = await Theme.load(e.target.value); buildSetup(); };
+  $('theme-select').onchange = async e => { readSlots(); try { localStorage.setItem('theme', e.target.value); } catch (err) {} S.theme = await Theme.load(e.target.value); buildSetup(); };
   S.theme = await Theme.load($('theme-select').value);
   buildSetup();
   $('start').onclick = start;
   $('again').onclick = () => show('setup');
-  $('btn-menu').onclick = () => { if (confirm('처음 화면으로 돌아갈까요?')) { Game.phase = 'over'; show('setup'); } };
+  let menuArmed = 0;   // 페이지 안에서는 confirm 창을 못 쓰므로 두 번 눌러 확인
+  $('btn-menu').onclick = () => {
+    if (!menuArmed) { menuArmed = 1; $('btn-menu').textContent = '처음으로?'; setTimeout(() => { menuArmed = 0; $('btn-menu').textContent = '☰'; }, 2500); return; }
+    menuArmed = 0; $('btn-menu').textContent = '☰'; Game.phase = 'over'; show('setup');
+  };
   $('btn-end').onclick = () => Game.endTurn();
   $('board').addEventListener('pointerdown', e => { const [x, y] = R.pick(e.clientX, e.clientY); Game.tapAt(x, y); });
   $('up-next').onclick = () => { show('game'); R.resize(); Game.startStage(Game.stage + 1); };
@@ -56,11 +60,12 @@ function buildSetup() {
       <select class="job">${jobs.map(k => { const j = S.theme.jobs[k]; return `<option value="${k}" ${k === s.job ? 'selected' : ''}>${j.sprite.startsWith('img:') ? '' : j.sprite} ${j.name}</option>`; }).join('')}</select>
     </div>`).join('');
 }
+function warn(t) { const n = document.querySelector('.note'); n.textContent = '⚠️ ' + t; n.style.color = '#ff9f9f'; }
 async function start() {
   readSlots();
   const on = S.slots.filter(s => s.on);
-  if (on.length < 2) return alert('용사를 두 명 이상 골라 주세요 (연계 기술은 둘이 함께 써요)');
-  if (new Set(on.map(s => s.job)).size < on.length) return alert('서로 다른 직업을 골라 주세요');
+  if (on.length < 2) return warn('용사를 두 명 이상 골라 주세요 (연계 기술은 둘이 함께 써요)');
+  if (new Set(on.map(s => s.job)).size < on.length) return warn('서로 다른 직업을 골라 주세요');
   const party = on.map(s => ({ job: s.job, level: s.level, name: `${LEVELS[s.level]} ${S.theme.jobs[s.job].name}` }));
   for (const l of ['kid6', 'kid10']) { const deck = await Quiz.load(l); S.quiz[l] = { deck, cats: Object.keys(deck.categories), pile: [] }; }
   show('game');
