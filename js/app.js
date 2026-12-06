@@ -69,7 +69,7 @@ function warn(t) { const n = document.querySelector('.note'); n.textContent = '�
 async function start() {
   readSlots();
   const on = S.slots.filter(s => s.on);
-  if (on.length < 2) return warn('용사를 두 명 이상 골라 주세요 (연계 기술은 둘이 함께 써요)');
+  if (on.length < 1) return warn('용사를 한 명 이상 골라 주세요');
   if (new Set(on.map(s => s.job)).size < on.length) return warn('서로 다른 직업을 골라 주세요');
   const party = on.map(s => ({ job: s.job, level: s.level, name: `${LEVELS[s.level]} ${S.theme.jobs[s.job].name}` }));
   S.quiz = { cards: [], used: new Set() };

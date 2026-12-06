@@ -1344,5 +1344,35 @@
  "drawPerTurn": 2,
  "handMax": 8,
  "swapCost": 2,
- "hpGrow": 2
+ "hpGrow": 2,
+ "party": {
+  "1": {
+   "hp": 0.35,
+   "dmg": 0.6,
+   "minions": 1,
+   "income": 1,
+   "recover": 10
+  },
+  "2": {
+   "hp": 1.1,
+   "dmg": 1.0,
+   "minions": 2,
+   "income": 0,
+   "recover": 5
+  },
+  "3": {
+   "hp": 2.0,
+   "dmg": 1.1,
+   "minions": 3,
+   "income": 0,
+   "recover": 2
+  },
+  "4": {
+   "hp": 4.6,
+   "dmg": 1.4,
+   "minions": 3,
+   "income": 0,
+   "recover": 0
+  }
+ }
 }

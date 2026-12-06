@@ -23,9 +23,10 @@ const Game = {
     });
     this.kills = 0; this.startStage(0);
   },
+  party() { return this.cards.party[Math.min(4, Math.max(1, this.heroes.length))]; },
   addEnemy(id, boss, scale) {
     const d = this.cfg.enemies[id], te = this.theme.enemies[id] || { name: id, sprite: '❓' };
-    const hp = Math.max(1, Math.round(d.hp * (boss ? scale : 1)));
+    const hp = Math.max(1, Math.round(d.hp * scale));
     const e = { id: this._id++, team: 'e', eid: id, boss, name: te.name, sprite: te.sprite, hp, maxhp: hp, shield: 0, burn: 0, frozen: 0,
       idx: 0, bonus: 0, pat: d.pattern, revive: d.revive || 0, revived: false, vx: 0, vy: ENEMY_Y, ox: 0, oy: 0, alpha: 1, scale: boss ? 1.4 : 1, flash: 0, pop: 0 };
     this.enemies.push(e); R.tween(e, { pop: 1 }, 350, t => 1 - Math.pow(1 - t, 3) * Math.cos(t * 6));
@@ -34,7 +35,8 @@ const Game = {
   startStage(i) {
     const st = this.cfg.stages[i]; this.stage = i; this.turn = 1; this.enemies = []; this.selected = null; this.pending = null; this.targets = [];
     this.heroes.forEach(h => { h.maxhp = h.basehp + i * (this.cards.hpGrow || 0); h.hp = h.maxhp; h.shield = 0; h.taunt = 0; h.curse = 0; h.energy = 0; if (!h.draw) h.draw = this.shuffle(h.deck); h.hand = h.hand || []; h.discard = []; h.alpha = 1; });
-    this.addEnemy(st.boss, true, this.heroes.length / 3); st.minions.forEach(id => this.addEnemy(id, false, 1));
+    const P = this.party(); this.addEnemy(st.boss, true, P.hp); st.minions.slice(0, P.minions).forEach(id => this.addEnemy(id, false, Math.max(.6, P.hp)));
+    if (i > 0) this.heroes.forEach(h => { for (let k = 0; k < P.recover && h.spent.length; k++) h.draw.push(h.spent.splice(Math.floor(Math.random() * h.spent.length), 1)[0]); h.draw = this.shuffle(h.draw); });
     this.layout(true); this.startPlayerTurn();
   },
   layout(snap) {
@@ -49,7 +51,7 @@ const Game = {
       if (!h.draw.length) break; h.hand.push(h.draw.pop());
     }
   },
-  income() { const c = this.cards; return Math.min(c.energyMax, c.energyStart + Math.floor((this.turn - 1) / c.energyEvery)); },
+  income() { const c = this.cards; return Math.min(c.energyMax, c.energyStart + Math.floor((this.turn - 1) / c.energyEvery)) + (this.heroes.length ? this.party().income : 0); },
   startPlayerTurn() {
     this.heroes.forEach(h => {
       if (h.hp <= 0) return;
@@ -223,17 +225,18 @@ const Game = {
     }
     this.heroes.forEach(h => h.taunt = 0); this.turn++; this.startPlayerTurn();
   },
+  scaleDmg(v) { return Math.max(1, Math.round(v * this.party().dmg)); },
   async enemyAct(e, it) {
     const b = e.bonus || 0;
     if (it.t === 'attack') {
       const tg = this.living().find(h => h.taunt) || this.living()[Math.floor(Math.random() * this.living().length)];
-      await this.lunge(e, tg.vx - e.vx, tg.vy - e.vy); await this.defend(e, tg, it.v + b);
+      await this.lunge(e, tg.vx - e.vx, tg.vy - e.vy); await this.defend(e, tg, this.scaleDmg(it.v + b));
     } else if (it.t === 'aoe') {
       SFX.play('boom'); R.burst('🔥', COLS / 2 - .5, HERO_Y, 10); R.shake(8, 300);
-      for (const h of [...this.living()]) await this.defend(e, h, it.v + b);
+      for (const h of [...this.living()]) await this.defend(e, h, this.scaleDmg(it.v + b));
     } else if (it.t === 'shield') { e.shield = it.v; R.float('🛡️ ' + it.v, e.vx, e.vy, '#7fd4ff'); await R.wait(500); }
     else if (it.t === 'summon') {
-      if (this.enemies.length < this.cfg.maxEnemies) { const m = this.addEnemy(it.id, false, 1); SFX.play('summon'); this.layout(false); R.float('➕ 부하 등장!', e.vx, e.vy, '#ffd54a'); await R.wait(600); }
+      if (this.enemies.length < this.cfg.maxEnemies) { const m = this.addEnemy(it.id, false, Math.max(.6, this.party().hp)); SFX.play('summon'); this.layout(false); R.float('➕ 부하 등장!', e.vx, e.vy, '#ffd54a'); await R.wait(600); }
     } else if (it.t === 'curse') { SFX.play('curse'); this.living().forEach(h => { h.curse = 1; R.float('💀 저주', h.vx, h.vy, '#c58cff'); }); this.msg('저주! 다음 턴 포인트가 1 줄어요'); await R.wait(600); }
     else if (it.t === 'rage') { SFX.play('curse'); this.enemies.forEach(m => m.bonus = (m.bonus || 0) + it.v); R.float('😡 분노! 공격력 +' + it.v, e.vx, e.vy, '#ff9f43'); await R.wait(600); }
     this.hooks.hud();
