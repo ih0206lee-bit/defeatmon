@@ -106,7 +106,7 @@ function renderHand() {
       return `<button class="hcard ${h.energy < c.cost ? 'dis' : ''} ${g.pending && g.pending.i === i ? 'sel' : ''}" data-i="${i}">${cardHtml(c)}</button>`; }).join('');
   if (!el.innerHTML) el.innerHTML = '<div class="msg">이번 턴 카드가 없어요. 턴 끝을 눌러요</div>';
   el.onclick = e => { const b = e.target.closest('.hcard'); if (!b) return;
-    if (g.swapMode) { if (b.dataset.i != null) { g.swapCard(+b.dataset.i); g.swapMode = false; } return; }
+    if (g.swapMode) { if (b.dataset.i != null) { g.swapMode = false; g.swapCard(+b.dataset.i); hud(); } return; }
     if (b.dataset.k != null) g.clickCombo(+b.dataset.k); else g.clickCard(+b.dataset.i); };
 }
 
@@ -164,7 +164,9 @@ function stageClear() {
     const div = document.createElement('div'); div.className = 'up';
     div.innerHTML = `<div class="up-h">${Theme.html(h.sprite)} <b>${h.name}</b> <small>남은 카드 ${h.draw.length}장</small></div><div class="up-b"></div>`;
     const row = div.querySelector('.up-b');
-    Game.rewardChoices(h).forEach(id => {
+    const choices = Game.rewardChoices(h);
+    if (!choices.length) { row.textContent = '더 받을 새 카드가 없어요'; left--; }   // 고를 카드가 없으면 기다리지 않는다
+    choices.forEach(id => {
       const b = document.createElement('button'); b.className = 'hcard wide'; b.innerHTML = cardHtml(Game.card(id));
       b.onclick = () => { if (div.dataset.done) return; div.dataset.done = 1; h.deck.push(id); h.draw.push(id); b.classList.add('picked');
         row.querySelectorAll('button').forEach(x => x.disabled = true); b.disabled = true; if (--left === 0) $('up-next').disabled = false; };
@@ -172,6 +174,7 @@ function stageClear() {
     });
     $('up-list').appendChild(div);
   });
+  if (left === 0) $('up-next').disabled = false;
 }
 function over(win, why) {
   show('end');

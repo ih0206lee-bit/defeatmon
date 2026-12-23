@@ -10,7 +10,8 @@ const Game = {
   card(id) { return this.cards.cards[id]; },
   intentOf(e) {
     const it = e.pat[e.idx % e.pat.length], b = e.bonus || 0;
-    return ({ attack: `⚔️${it.v + b}`, aoe: `☄️${it.v + b}`, shield: `🛡️${it.v}`, summon: '➕소환', curse: '💀저주', rage: '😡분노' })[it.t];
+    return ({ attack: `⚔️${this.scaleDmg(it.v + b)}`, aoe: `☄️${this.scaleDmg(it.v + b)}`,   // 실제 피해(인원수 배율 적용)와 같은 숫자를 보여 준다
+      shield: `🛡️${it.v}`, summon: '➕소환', curse: '💀저주', rage: '😡분노' })[it.t];
   },
 
   // ---------- 시작 ----------
@@ -102,7 +103,7 @@ const Game = {
     const need = this.needFor(p.fx); this.pending = p;
     if (!need) return this.runPending(null);
     const cands = need === 'enemy' ? this.enemies : this.living();
-    if (need === 'enemy' && cands.length === 1) return this.runPending(cands[0]);
+    if (cands.length === 1) return this.runPending(cands[0]);   // 대상이 하나뿐이면(괴물 1마리, 혼자 플레이) 바로 쓴다
     this.targets = cands; this.phase = 'target'; this.hooks.hud(); this.msg(need === 'enemy' ? '👆 공격할 괴물을 터치!' : '👆 도울 친구를 터치!');
   },
   // 카드 교체: 포인트를 내고 손패 한 장을 버리고, 내 덱에 없는 같은 직업 카드 중 하나를 무작위로 받는다
